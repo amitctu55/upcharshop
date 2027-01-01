@@ -183,6 +183,20 @@ Route::middleware('auth')->group(function () {
             'Content-Disposition' => 'attachment; filename="' . $medicine->slug . '-qr.svg"',
         ]);
     })->name('pharmacy.qr-download');
+
+    Route::get('/pharmacy-admin/website-qr-flyer', function (Request $request) {
+        $user = $request->user();
+        abort_unless($user && ($user->isSuperAdmin() || $user->can('qr.export') || $user->can('cms.edit')), 403);
+
+        $tenant = $user->tenant_id
+            ? Tenant::with('themeConfig')->findOrFail($user->tenant_id)
+            : Tenant::with('themeConfig')->firstOrFail();
+
+        $qrSvg = $tenant->website_qr_svg ?: app(\App\Services\Pharmacy\QrCodeService::class)->generateForTenant($tenant);
+        $qrUrl = url('/' . ($tenant->qr_slug ?: $tenant->slug) . '?src=qr');
+
+        return view('pharmacy.admin.website-qr-flyer', compact('tenant', 'qrSvg', 'qrUrl'));
+    })->name('pharmacy.website-qr-flyer');
 });
 
 /*

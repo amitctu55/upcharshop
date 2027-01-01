@@ -337,4 +337,46 @@ class PharmacyPlatformTest extends TestCase
 
         $this->assertAuthenticated();
     }
+
+    public function test_website_qr_flyer_scan_logging_and_quick_callback(): void
+    {
+        $owner = User::where('email', 'owner@apollocare-rx.com')->firstOrFail();
+        $contentStaff = User::where('email', 'gallery@apollocare-rx.com')->firstOrFail();
+
+        $this->actingAs($owner)
+            ->get('/pharmacy-admin/website-qr-flyer')
+            ->assertOk()
+            ->assertSee('A4 Counter / Standee QR Flyer')
+            ->assertSee('<svg', false);
+
+        $this->flushSession();
+        $this->actingAs($contentStaff)
+            ->get('/pharmacy-admin/website-qr-flyer')
+            ->assertForbidden();
+
+        // Public scan logs to qr_scan_logs and renders WhatsApp, SMS, and Callback form
+        $this->get('/apollocare-rx?src=qr')
+            ->assertOk()
+            ->assertSee('Contact on WhatsApp')
+            ->assertSee('Send SMS')
+            ->assertSee('Quick Inquiry / Callback Request');
+
+        $this->assertDatabaseHas('qr_scan_logs', [
+            'source' => 'website_qr',
+        ]);
+
+        // Quick callback submission saves to pharmacy_inquiries
+        $this->post('/apollocare-rx/contact', [
+            'name'            => 'Sonia Verma',
+            'phone'           => '+91 9876500111',
+            'medicine_needed' => 'Dolo 650mg',
+            'message'         => '2 strips needed',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('pharmacy_inquiries', [
+            'type'    => 'medicine_request',
+            'name'    => 'Sonia Verma',
+            'subject' => 'Dolo 650mg',
+        ]);
+    }
 }

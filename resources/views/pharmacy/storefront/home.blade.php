@@ -5,32 +5,53 @@
 @php
     $isDark = strtolower($theme['bg_color']) === '#0f172a';
     $querySuffix = request()->only(['theme', 'primary', 'secondary', 'bg', 'surface', 'font', 'header_style']);
+    $waDigits = preg_replace('/\D/', '', (string) ($tenant->whatsapp ?: $tenant->phone ?: ''));
+    $smsNumber = preg_replace('/[^\d+]/', '', (string) ($tenant->sms_number ?: $tenant->phone ?: ''));
 @endphp
 
 {{-- Hero Banner --}}
-<section class="py-10 px-4 sm:px-8">
-    <div class="max-w-7xl mx-auto rounded-3xl p-8 sm:p-10 text-white shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+<section class="py-8 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto rounded-3xl overflow-hidden text-white shadow-xl"
          style="background: linear-gradient(135deg, var(--rx-primary), var(--rx-secondary));">
-        <div class="space-y-3 max-w-2xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
-                <span>Verified Pharmacy</span>
-                @if($tenant->drug_license_no)<span>&bull; {{ $tenant->drug_license_no }}</span>@endif
+        @if($tenant->store_photo)
+            <img src="{{ str_starts_with($tenant->store_photo, 'http') ? $tenant->store_photo : asset('storage/' . $tenant->store_photo) }}"
+                 alt="{{ $tenant->name }}" class="w-full h-44 sm:h-56 object-cover opacity-90">
+        @endif
+        <div class="p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+                <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
+                    <span>Verified Pharmacy</span>
+                    @if($tenant->drug_license_no)<span>&bull; DL: {{ $tenant->drug_license_no }}</span>@endif
+                    @if($tenant->pharmacist_in_charge)<span>&bull; {{ $tenant->pharmacist_in_charge }}</span>@endif
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">{{ $tenant->name }}</h1>
+                <p class="text-sm sm:text-base text-white/85">{{ $tenant->tagline }}</p>
+                <div class="text-xs text-white/80 flex flex-wrap gap-x-4 gap-y-1">
+                    @if($tenant->address)<span>{{ $tenant->address }}, {{ $tenant->city }}</span>@endif
+                    @if(!empty($tenant->working_hours))
+                        <span>Hours: {{ collect($tenant->working_hours)->map(fn($h,$d) => "$d: $h")->first() }}</span>
+                    @endif
+                </div>
             </div>
-            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">{{ $tenant->name }}</h1>
-            <p class="text-sm sm:text-base text-white/85">{{ $tenant->tagline }}</p>
-        </div>
-        <div class="flex flex-wrap gap-3">
-            @if($tenant->whatsapp)
-            <a href="https://wa.me/{{ preg_replace('/\D/', '', $tenant->whatsapp) }}?text={{ urlencode('Hello ' . $tenant->name . ', I want to order medicines.') }}"
-               target="_blank" rel="noopener noreferrer"
-               class="px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm shadow-sm hover:bg-slate-100 transition">
-                Order via WhatsApp
-            </a>
-            @endif
-            <a href="{{ route('pharmacy.contact', array_merge(['tenant' => $tenant->slug], $querySuffix)) }}"
-               class="px-5 py-3 rounded-2xl bg-black/25 hover:bg-black/35 text-white font-bold text-sm border border-white/20 transition">
-                Upload Prescription / Inquire
-            </a>
+            <div class="flex flex-wrap gap-3">
+                @if($waDigits)
+                <a href="https://wa.me/{{ $waDigits }}?text={{ urlencode('Hello ' . $tenant->name . ', I scanned your QR code and want to inquire about medicines.') }}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm shadow-sm hover:bg-slate-100 transition">
+                    Contact on WhatsApp
+                </a>
+                @endif
+                @if($smsNumber)
+                <a href="#" onclick="openSmsLink('{{ $smsNumber }}', 'Hello {{ addslashes($tenant->name) }}, I need medicine details.'); return false;"
+                   class="px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-sm transition">
+                    Send SMS
+                </a>
+                @endif
+                <a href="#callback-form"
+                   class="px-5 py-3 rounded-2xl bg-black/25 hover:bg-black/35 text-white font-bold text-sm border border-white/20 transition">
+                    Quick Callback
+                </a>
+            </div>
         </div>
     </div>
 </section>
@@ -139,4 +160,51 @@
         </div>
     @endif
 </section>
+
+{{-- Quick Inquiry / Callback Form (Backup when WhatsApp/SMS apps aren't installed) --}}
+<section id="callback-form" class="py-10 px-4 sm:px-8 max-w-4xl mx-auto">
+    <div class="rx-surface rounded-3xl border {{ $isDark ? 'border-slate-700' : 'border-slate-200' }} p-6 sm:p-8 shadow-sm space-y-4">
+        <div>
+            <h2 class="text-xl font-extrabold">Quick Inquiry / Callback Request</h2>
+            <p class="text-xs opacity-75 mt-0.5">Need a medicine or prescription refill? Leave your number and {{ $tenant->name }} will call you back.</p>
+        </div>
+
+        @if(session('success'))
+            <div class="p-4 rounded-2xl bg-emerald-100 text-emerald-900 text-sm font-semibold">{{ session('success') }}</div>
+        @endif
+
+        <form method="POST" action="{{ route('pharmacy.contact.store', $tenant->slug) }}" class="grid sm:grid-cols-2 gap-4">
+            @csrf
+            <div>
+                <label class="block text-xs font-bold mb-1">Your Name *</label>
+                <input type="text" name="name" required placeholder="e.g. Amit Sharma" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900">
+            </div>
+            <div>
+                <label class="block text-xs font-bold mb-1">Phone / WhatsApp *</label>
+                <input type="tel" name="phone" required placeholder="+91 98XXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900">
+            </div>
+            <div>
+                <label class="block text-xs font-bold mb-1">Medicine Needed</label>
+                <input type="text" name="medicine_needed" placeholder="e.g. Dolo 650mg / Augmentin 625" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900">
+            </div>
+            <div>
+                <label class="block text-xs font-bold mb-1">Prescription Note</label>
+                <input type="text" name="message" placeholder="Strip count or delivery address" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900">
+            </div>
+            <div class="sm:col-span-2">
+                <button type="submit" class="px-6 py-3 rounded-xl text-white font-bold text-sm" style="background: var(--rx-primary);">
+                    Request Callback &rarr;
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+    function openSmsLink(phone, body) {
+        const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const sep = isIos ? '&' : '?';
+        window.location.href = `sms:${phone}${sep}body=${encodeURIComponent(body)}`;
+    }
+</script>
 @endsection

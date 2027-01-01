@@ -47,6 +47,7 @@
                 @endif
                 @if($u?->isSuperAdmin() || $u?->can('qr.export'))
                     <a href="{{ url('/pharmacy-admin/qr-labels') }}" target="_blank" rel="noopener noreferrer" class="rx-toolbar-btn rx-toolbar-btn--ghost">QR Labels (A4)</a>
+                    <a href="{{ url('/pharmacy-admin/website-qr-flyer') }}" target="_blank" rel="noopener noreferrer" class="rx-toolbar-btn rx-toolbar-btn--ghost">Website QR Flyer</a>
                 @endif
                 @if($u?->isSuperAdmin() || $u?->can('reports.sales.view'))
                     <a href="{{ url('/pharmacy-admin/sales-report') }}" class="rx-toolbar-btn rx-toolbar-btn--ghost">Sales Report &rarr;</a>

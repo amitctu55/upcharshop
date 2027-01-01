@@ -10,9 +10,11 @@ use App\Models\CmsPage;
 use App\Models\GalleryItem;
 use App\Models\Medicine;
 use App\Models\PharmacyInquiry;
+use App\Models\QrScanLog;
 use App\Models\Tenant;
 use App\Services\Pharmacy\QrCodeService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class StorefrontController extends Controller
 {
@@ -20,6 +22,17 @@ class StorefrontController extends Controller
     {
         $tenant = $tenant ?? app('current.tenant');
         $theme = ResolvePharmacyTenant::effectiveTheme($tenant, $request);
+
+        if ($request->query('src') === 'qr' && Schema::hasTable('qr_scan_logs')) {
+            QrScanLog::create([
+                'tenant_id'  => $tenant->id,
+                'source'     => 'website_qr',
+                'ip_address' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 500),
+                'referrer'   => substr((string) $request->headers->get('referer', ''), 0, 500) ?: null,
+                'scanned_at' => now(),
+            ]);
+        }
 
         $categories = Category::where('tenant_id', $tenant->id)
             ->where('is_active', true)
@@ -72,6 +85,18 @@ class StorefrontController extends Controller
 
         $qrCode = $medicine->latestQrCode ?? $qrService->generateForMedicine($medicine);
 
+        if ($request->query('src') === 'qr' && Schema::hasTable('qr_scan_logs')) {
+            QrScanLog::create([
+                'tenant_id'   => $tenant->id,
+                'medicine_id' => $medicine->id,
+                'source'      => 'medicine_qr',
+                'ip_address'  => $request->ip(),
+                'user_agent'  => substr((string) $request->userAgent(), 0, 500),
+                'referrer'    => substr((string) $request->headers->get('referer', ''), 0, 500) ?: null,
+                'scanned_at'  => now(),
+            ]);
+        }
+
         $related = Medicine::where('tenant_id', $tenant->id)
             ->where('id', '!=', $medicine->id)
             ->where('is_active', true)
@@ -118,24 +143,34 @@ class StorefrontController extends Controller
     public function storeContact(Request $request, Tenant $tenant)
     {
         $data = $request->validate([
-            'name'    => 'required|string|max:120',
-            'phone'   => 'required|string|max:30',
-            'email'   => 'nullable|email|max:150',
-            'subject' => 'nullable|string|max:150',
-            'message' => 'required|string|max:2000',
+            'name'            => 'required|string|max:120',
+            'phone'           => 'required|string|max:30',
+            'email'           => 'nullable|email|max:150',
+            'subject'         => 'nullable|string|max:150',
+            'medicine_needed' => 'nullable|string|max:200',
+            'message'         => 'nullable|string|max:2000',
         ]);
+
+        $msgParts = [];
+        if (! empty($data['medicine_needed'])) {
+            $msgParts[] = 'Medicine Needed: ' . $data['medicine_needed'];
+        }
+        if (! empty($data['message'])) {
+            $msgParts[] = $data['message'];
+        }
+        $finalMessage = implode(' | ', $msgParts) ?: 'Callback / Medicine Inquiry from Storefront';
 
         $ref = 'INQ-' . strtoupper(substr(md5(uniqid((string) mt_rand(), true)), 0, 6));
 
         $inquiry = PharmacyInquiry::create([
             'tenant_id'    => $tenant->id,
-            'type'         => 'contact',
+            'type'         => ! empty($data['medicine_needed']) ? 'medicine_request' : 'contact',
             'reference_no' => $ref,
             'name'         => $data['name'],
             'phone'        => $data['phone'],
             'email'        => $data['email'] ?? null,
-            'subject'      => $data['subject'] ?? 'Storefront Inquiry',
-            'message'      => $data['message'],
+            'subject'      => $data['subject'] ?? ($data['medicine_needed'] ?? 'Storefront Inquiry'),
+            'message'      => $finalMessage,
             'status'       => 'new',
         ]);
 

@@ -4,8 +4,10 @@ namespace App\Filament\Pharmacy\Pages;
 
 use App\Models\AuditLog;
 use App\Models\CmsPage;
+use App\Models\QrScanLog;
 use App\Models\Tenant;
 use App\Models\TenantThemeConfig;
+use App\Services\Pharmacy\QrCodeService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -21,11 +23,14 @@ class PharmacySettings extends Page implements Forms\Contracts\HasForms
     protected static string $view = 'filament.pharmacy.pages.pharmacy-settings';
 
     public ?array $data = [];
+    public string $websiteQrSvg = '';
+    public string $websiteQrUrl = '';
+    public int $qrScanCount = 0;
 
     public static function canAccess(): bool
     {
         $u = auth()->user();
-        return $u?->isSuperAdmin() || $u?->can('settings.edit') ?? false;
+        return $u?->isSuperAdmin() || $u?->can('settings.edit') || $u?->can('cms.edit') ?? false;
     }
 
     public function mount(): void
@@ -37,6 +42,14 @@ class PharmacySettings extends Page implements Forms\Contracts\HasForms
         $cfg = $tenant->themeConfig;
         $about = CmsPage::where('tenant_id', $tenant->id)->where('slug', 'about')->first();
 
+        if (! $tenant->website_qr_svg) {
+            app(QrCodeService::class)->generateForTenant($tenant);
+            $tenant->refresh();
+        }
+        $this->websiteQrSvg = (string) $tenant->website_qr_svg;
+        $this->websiteQrUrl = url('/' . ($tenant->qr_slug ?: $tenant->slug) . '?src=qr');
+        $this->qrScanCount = QrScanLog::where('tenant_id', $tenant->id)->count();
+
         $this->form->fill([
             'tenant_id'            => $tenant->id,
             'name'                 => $tenant->name,
@@ -45,8 +58,11 @@ class PharmacySettings extends Page implements Forms\Contracts\HasForms
             'pharmacist_in_charge' => $tenant->pharmacist_in_charge,
             'pharmacist_reg_no'    => $tenant->pharmacist_reg_no,
             'gstin'                => $tenant->gstin,
+            'store_photo'          => $tenant->store_photo,
+            'qr_slug'              => $tenant->qr_slug ?: $tenant->slug,
             'phone'                => $tenant->phone,
             'whatsapp'             => $tenant->whatsapp,
+            'sms_number'           => $tenant->sms_number ?: $tenant->phone,
             'email'                => $tenant->email,
             'city'                 => $tenant->city,
             'address'              => $tenant->address,
@@ -99,9 +115,12 @@ class PharmacySettings extends Page implements Forms\Contracts\HasForms
                 ])->columns(3),
                 Forms\Components\Tabs\Tab::make('Contact & SEO')->schema([
                     Forms\Components\TextInput::make('phone'),
-                    Forms\Components\TextInput::make('whatsapp'),
+                    Forms\Components\TextInput::make('whatsapp')->label('WhatsApp Number (with country code, e.g. 917607777883)'),
+                    Forms\Components\TextInput::make('sms_number')->label('SMS / Direct Inquiry Number'),
                     Forms\Components\TextInput::make('email')->email(),
                     Forms\Components\TextInput::make('city'),
+                    Forms\Components\TextInput::make('store_photo')->label('Storefront / Banner Photo URL'),
+                    Forms\Components\TextInput::make('qr_slug')->label('QR Landing Slug'),
                     Forms\Components\Textarea::make('address')->rows(2)->columnSpanFull(),
                     Forms\Components\TextInput::make('seo_title')->label('SEO Title'),
                     Forms\Components\Textarea::make('seo_description')->label('SEO Description')->rows(2),
@@ -129,8 +148,11 @@ class PharmacySettings extends Page implements Forms\Contracts\HasForms
             'pharmacist_in_charge' => $state['pharmacist_in_charge'],
             'pharmacist_reg_no'    => $state['pharmacist_reg_no'],
             'gstin'                => $state['gstin'],
+            'store_photo'          => $state['store_photo'] ?? null,
+            'qr_slug'              => $state['qr_slug'] ?: $tenant->slug,
             'phone'                => $state['phone'],
             'whatsapp'             => $state['whatsapp'],
+            'sms_number'           => $state['sms_number'] ?? $state['phone'],
             'email'                => $state['email'],
             'city'                 => $state['city'],
             'address'              => $state['address'],
@@ -153,6 +175,9 @@ class PharmacySettings extends Page implements Forms\Contracts\HasForms
             ]
         );
 
+        $this->websiteQrSvg = app(QrCodeService::class)->generateForTenant($tenant);
+        $this->websiteQrUrl = url('/' . ($tenant->qr_slug ?: $tenant->slug) . '?src=qr');
+
         CmsPage::updateOrCreate(
             ['tenant_id' => $tenant->id, 'slug' => 'about'],
             [
@@ -164,7 +189,21 @@ class PharmacySettings extends Page implements Forms\Contracts\HasForms
 
         AuditLog::record('tenant.settings_updated', $tenant->id, $tenant);
 
-        Notification::make()->title('Website CMS & Theme saved!')->success()->send();
+        Notification::make()->title('Website CMS, Theme & QR Code saved!')->success()->send();
+    }
+
+    public function regenerateQr(): void
+    {
+        $u = auth()->user();
+        abort_unless($u?->isSuperAdmin() || $u?->can('qr.export') || $u?->can('cms.edit'), 403);
+
+        $tenant = $this->resolveTenant();
+        if (! $tenant) {
+            return;
+        }
+        $this->websiteQrSvg = app(QrCodeService::class)->generateForTenant($tenant);
+        $this->websiteQrUrl = url('/' . ($tenant->qr_slug ?: $tenant->slug) . '?src=qr');
+        Notification::make()->title('Pharmacy Website QR Code regenerated!')->success()->send();
     }
 
     private function resolveTenant(): ?Tenant

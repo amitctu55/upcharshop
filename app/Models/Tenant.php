@@ -47,6 +47,11 @@ class Tenant extends Model
         return $this->hasMany(MedicineQrCode::class);
     }
 
+    public function qrScanLogs(): HasMany
+    {
+        return $this->hasMany(QrScanLog::class);
+    }
+
     public function suppliers(): HasMany
     {
         return $this->hasMany(Supplier::class);

@@ -5,6 +5,7 @@ namespace App\Services\Pharmacy;
 use App\Models\Medicine;
 use App\Models\MedicineBatch;
 use App\Models\MedicineQrCode;
+use App\Models\Tenant;
 use Illuminate\Support\Str;
 
 /**
@@ -13,6 +14,25 @@ use Illuminate\Support\Str;
  */
 class QrCodeService
 {
+    public function generateForTenant(Tenant $tenant, int $size = 240): string
+    {
+        $tenant->loadMissing('themeConfig');
+        $slug = $tenant->qr_slug ?: $tenant->slug;
+        $url = url("/{$slug}?src=qr");
+        $fg = $tenant->themeConfig?->primary_color ?: '#0f172a';
+        if (! preg_match('/^#[0-9a-fA-F]{6}$/', $fg)) {
+            $fg = '#0f172a';
+        }
+
+        $svg = $this->renderSvg($url, $size, $fg, '#ffffff');
+        $tenant->update([
+            'qr_slug'        => $slug,
+            'website_qr_svg' => $svg,
+        ]);
+
+        return $svg;
+    }
+
     public function generateForMedicine(Medicine $medicine, ?MedicineBatch $batch = null): MedicineQrCode
     {
         $medicine->loadMissing('tenant');
