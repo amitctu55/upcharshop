@@ -88,7 +88,7 @@
 
             {{-- Right: Quick Actions --}}
             <div class="flex items-center gap-2.5 shrink-0">
-                <a href="//{{ $hospital->slug }}.localhost:8000/appointment"
+                <a href="{{ \App\Models\Hospital::tenantUrl($hospital->slug, '/appointment') }}"
                    target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold
                           border border-slate-200 dark:border-slate-700
@@ -102,7 +102,7 @@
                     Book Appointment
                 </a>
 
-                <a href="//{{ $hospital->slug }}.localhost:8000/"
+                <a href="{{ \App\Models\Hospital::tenantUrl($hospital->slug, '/') }}"
                    target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold
                           text-white shadow-md transition-all duration-150

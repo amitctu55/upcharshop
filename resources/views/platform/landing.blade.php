@@ -719,9 +719,9 @@
             <div>
                 <h4 class="font-bold text-white uppercase tracking-wider text-[11px] mb-3">Healthcare Portals</h4>
                 <ul class="space-y-2">
-                    <li><a href="http://heritage-hospital.localhost:8000/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Heritage Hospital Demo</a></li>
-                    <li><a href="http://apex-superspeciality.localhost:8000/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Apex Superspeciality Demo</a></li>
-                    <li><a href="http://hope-trauma.localhost:8000/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Hope Trauma Center Demo</a></li>
+                    <li><a href="{{ \App\Models\Hospital::tenantUrl('heritage-hospital') }}" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Heritage Hospital Demo</a></li>
+                    <li><a href="{{ \App\Models\Hospital::tenantUrl('apex-superspeciality') }}" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Apex Superspeciality Demo</a></li>
+                    <li><a href="{{ \App\Models\Hospital::tenantUrl('hope-trauma') }}" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Hope Trauma Center Demo</a></li>
                     <li><a href="{{ url('/admin/login') }}" class="hover:text-white transition">Super Admin Console</a></li>
                 </ul>
             </div>
@@ -958,7 +958,7 @@
                 tagline: "Large Facilities & Nursing Homes",
                 description: "Comprehensive multi-department portal with doctor OPD rosters, token booking, lab tests, and 24x7 emergency helpline.",
                 features: ["Multi-department OPD", "Automated Token Generator", "Doctor Profile Pages", "Cashless TPA Showcase"],
-                liveDemoUrl: "http://heritage-hospital.localhost:8000/",
+                liveDemoUrl: "{{ \App\Models\Hospital::tenantUrl('heritage-hospital') }}",
                 gradientClass: "bg-gradient-to-tr from-teal-700 to-emerald-600",
                 isPopular: true
             },
@@ -971,7 +971,7 @@
                 tagline: "Trauma Centers & ICU Units",
                 description: "High-intensity emergency hospital design featuring live ICU availability counters, red alert banners, and rapid ambulance dispatch triggers.",
                 features: ["24x7 Emergency Call Bar", "Live ICU Bed Counter", "Ambulance Fleet Dispatch", "Blood Bank Integration"],
-                liveDemoUrl: "http://hope-trauma.localhost:8000/",
+                liveDemoUrl: "{{ \App\Models\Hospital::tenantUrl('hope-trauma') }}",
                 gradientClass: "bg-gradient-to-tr from-red-700 to-amber-600",
                 isPopular: true
             },
@@ -984,7 +984,7 @@
                 tagline: "Eye Hospitals & Lasik Centers",
                 description: "Clean aesthetic tailored for cataract, lasik, and retina centers with optical dispensary showcase and visual test guides.",
                 features: ["Lasik & Cataract Packages", "Visual Acuity Test Guide", "Optometrist Booking", "Optical Frame Catalog"],
-                liveDemoUrl: "http://kashi-eye.localhost:8000/",
+                liveDemoUrl: "{{ \App\Models\Hospital::tenantUrl('kashi-eye') }}",
                 gradientClass: "bg-gradient-to-tr from-sky-700 to-indigo-600",
                 isPopular: false
             },
@@ -997,7 +997,7 @@
                 tagline: "Cardiac Institutes & Cath Labs",
                 description: "Authoritative cardiology portal featuring Cath Lab infrastructure, ECG/Echo diagnostic packages, and cardiac risk score calculator.",
                 features: ["Cath Lab & Angiography", "Cardiac Risk Assessment", "Cardiologist OPD Matrix", "Cardiac ICU Booking"],
-                liveDemoUrl: "http://apex-superspeciality.localhost:8000/",
+                liveDemoUrl: "{{ \App\Models\Hospital::tenantUrl('apex-superspeciality') }}",
                 gradientClass: "bg-gradient-to-tr from-rose-700 to-red-600",
                 isPopular: false
             },
@@ -1010,7 +1010,7 @@
                 tagline: "Maternity Homes & Children Hospitals",
                 description: "Welcoming, family-friendly design with baby immunization schedule trackers, delivery suite packages, and pediatrician bookings.",
                 features: ["Vaccine Schedule Tracker", "Delivery Suite Packages", "Neonatologist on Duty", "Nursery & NICU Showcase"],
-                liveDemoUrl: "http://kashi-children.localhost:8000/",
+                liveDemoUrl: "{{ \App\Models\Hospital::tenantUrl('kashi-children') }}",
                 gradientClass: "bg-gradient-to-tr from-pink-600 to-purple-600",
                 isPopular: false
             },
@@ -1023,7 +1023,7 @@
                 tagline: "Skin, Hair & Aesthetic Centers",
                 description: "Premium wellness layout featuring interactive Before/After treatment sliders, laser hair removal packages, and cosmetology consults.",
                 features: ["Before/After Sliders", "Laser Treatment Menu", "Cosmetic Surgeon Roster", "Online Photo Consults"],
-                liveDemoUrl: "http://aashirwad-skin-laser.localhost:8000/",
+                liveDemoUrl: "{{ \App\Models\Hospital::tenantUrl('aashirwad-skin-laser') }}",
                 gradientClass: "bg-gradient-to-tr from-amber-600 to-orange-600",
                 isPopular: false
             },
@@ -1036,7 +1036,7 @@
                 tagline: "Joint Replacement & Rehab",
                 description: "Sports injury and knee replacement portal with physiotherapist booking, digital X-ray upload guidelines, and recovery milestones.",
                 features: ["Joint Replacement Milestones", "Physiotherapy Scheduling", "Radiology / X-Ray Guide", "Sports Rehab Packages"],
-                liveDemoUrl: "http://om-orthopaedic-joint.localhost:8000/",
+                liveDemoUrl: "{{ \App\Models\Hospital::tenantUrl('om-orthopaedic-joint') }}",
                 gradientClass: "bg-gradient-to-tr from-blue-700 to-teal-600",
                 isPopular: false
             },
@@ -1049,7 +1049,7 @@
                 tagline: "Day-Care Surgery Centers",
                 description: "Engineered for surgical nursing homes showcasing minimally invasive surgery, pre-op patient instructions, and cashless TPA insurance desks.",
                 features: ["Minimally Invasive Packages", "Pre-Op Patient Guide", "Surgeon Credentials", "TPA Insurance Desk"],
-                liveDemoUrl: "http://dr-tripathi-surgical.localhost:8000/",
+                liveDemoUrl: "{{ \App\Models\Hospital::tenantUrl('dr-tripathi-surgical') }}",
                 gradientClass: "bg-gradient-to-tr from-emerald-800 to-teal-700",
                 isPopular: false
             }

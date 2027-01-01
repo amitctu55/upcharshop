@@ -63,7 +63,7 @@
         <div class="h-4 w-px bg-slate-200 dark:bg-slate-700 shrink-0"></div>
 
         {{-- View Site Button --}}
-        <a href="//{{ $hospital->slug }}.localhost:8000/"
+        <a href="{{ \App\Models\Hospital::tenantUrl($hospital->slug, '/') }}"
            target="_blank" rel="noopener noreferrer"
            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg
                   bg-white dark:bg-slate-800

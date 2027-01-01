@@ -36,6 +36,32 @@ class Hospital extends Model
         return $this->appointment_settings[$key] ?? $default;
     }
 
+    /**
+     * Build environment-aware tenant URL:
+     * - Production: https://{slug}.upchar.shop{path}
+     * - Local Artisan (:8000): http://{slug}.localhost:8000{path}
+     * - Local XAMPP (/hp/public): http://localhost/hp/public{path}?tenant={slug}
+     */
+    public static function tenantUrl(string $slug, string $path = '/'): string
+    {
+        $path = '/' . ltrim($path, '/');
+        $host = request()?->getHost() ?? '';
+        $port = request()?->getPort();
+
+        if ($host === 'localhost' || $host === '127.0.0.1' || str_ends_with($host, '.localhost')) {
+            if ((int) $port === 8000) {
+                return "http://{$slug}.localhost:8000{$path}";
+            }
+            $sep = str_contains($path, '?') ? '&' : '?';
+            return url($path) . "{$sep}tenant={$slug}";
+        }
+
+        $baseDomain = config('portals.base_domain', 'upchar.shop');
+        $scheme = request()?->isSecure() || str_starts_with((string) config('app.url'), 'https://') ? 'https' : 'http';
+
+        return "{$scheme}://{$slug}.{$baseDomain}{$path}";
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';

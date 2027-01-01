@@ -30,6 +30,11 @@ class DemoSeeder extends Seeder
             ['slug' => 'heritage-hospital', 'name' => 'Heritage Hospital',        'primary_color' => '#0d9488'],
             ['slug' => 'apex-superspeciality', 'name' => 'Apex Superspeciality',  'primary_color' => '#2563eb'],
             ['slug' => 'hope-trauma', 'name' => 'Hope Trauma Center',             'primary_color' => '#dc2626'],
+            ['slug' => 'kashi-eye', 'name' => 'Kashi Vision Eye Care',            'primary_color' => '#0284c7'],
+            ['slug' => 'kashi-children', 'name' => 'Vatsalya Mother & Child',     'primary_color' => '#db2777'],
+            ['slug' => 'aashirwad-skin-laser', 'name' => 'Aashirwad Skin & Laser','primary_color' => '#d97706'],
+            ['slug' => 'om-orthopaedic-joint', 'name' => 'Orthopaedic & Spine',   'primary_color' => '#1d4ed8'],
+            ['slug' => 'dr-tripathi-surgical', 'name' => 'Surgical & Laparoscopy','primary_color' => '#047857'],
         ] as $data) {
             $hospital = Hospital::firstOrCreate(['slug' => $data['slug']], $data + [
                 'tagline' => 'Caring for life',

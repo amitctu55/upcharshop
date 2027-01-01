@@ -86,7 +86,7 @@
                 </a>
 
                 @if ($hospital)
-                <a href="//{{ $hospital->slug }}.localhost:8000/" target="_blank" rel="noopener noreferrer" 
+                <a href="{{ \App\Models\Hospital::tenantUrl($hospital->slug, '/') }}" target="_blank" rel="noopener noreferrer" 
                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700 shadow-sm transition">
                     <span>Live Site</span>
                     <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -124,7 +124,7 @@
         {{-- Horizontal scrolling row of distinct clickable pills / mini-cards --}}
         <div class="flex items-center gap-3 overflow-x-auto pb-1 scrollbar-thin">
             @foreach ($featuredHospitals as $fh)
-                <a href="//{{ $fh->slug }}.localhost:8000/admin" 
+                <a href="{{ \App\Models\Hospital::tenantUrl($fh->slug, '/admin') }}" 
                    class="shrink-0 flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50/80 hover:bg-teal-50/60 dark:bg-slate-800/60 dark:hover:bg-teal-950/40 border border-slate-200/80 dark:border-slate-700 hover:border-teal-400 dark:hover:border-teal-500 transition-all group shadow-sm hover:shadow">
                     {{-- Colored letter avatar --}}
                     <div class="h-8 w-8 rounded-lg flex items-center justify-center text-white font-extrabold text-xs shadow-sm shrink-0"
