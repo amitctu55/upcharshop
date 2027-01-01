@@ -7,6 +7,8 @@ use Illuminate\Contracts\Support\Htmlable;
 
 class PharmacyLogin extends BaseLogin
 {
+    protected static string $view = 'filament.pharmacy.pages.auth.login';
+
     public function getHeading(): string | Htmlable
     {
         return 'Upchar.shop Pharmacy Portal';
@@ -14,6 +16,6 @@ class PharmacyLogin extends BaseLogin
 
     public function getSubheading(): string | Htmlable | null
     {
-        return 'Demo Logins — Super: super@platform.com | Owner: owner@apollocare-rx.com | Purchase: purchase@apollocare-rx.com | Dispenser: dispenser@apollocare-rx.com (Password: password)';
+        return 'Sign in to manage inventory, purchases, QR labels, and sales reports.';
     }
 }

@@ -113,6 +113,26 @@ Route::middleware('hospital')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::get('/pharmacy', [PharmacyPlatformController::class, 'index'])->name('pharmacy.platform');
+Route::post('/pharmacy-admin/login', function (Request $request) {
+    $credentials = $request->validate([
+        'email'    => 'required|email',
+        'password' => 'required|string',
+    ]);
+
+    if (! \Illuminate\Support\Facades\Auth::attempt([
+        'email'     => strtolower(trim($credentials['email'])),
+        'password'  => $credentials['password'],
+        'is_active' => true,
+    ], $request->boolean('remember'))) {
+        return back()
+            ->withInput($request->only('email', 'remember'))
+            ->withErrors(['email' => 'Invalid credentials or inactive account.']);
+    }
+
+    $request->session()->regenerate();
+
+    return redirect()->intended(url('/pharmacy-admin'));
+})->middleware('web')->name('pharmacy-admin.login.submit');
 Route::view('/suite', 'suite.landing')->name('site.suite');
 Route::post('/pharmacy/book-design', [PharmacyPlatformController::class, 'bookDesign'])->name('pharmacy.book-design');
 Route::get('/demo', [PharmacyDemoPortalController::class, 'index'])->name('pharmacy.demo');

@@ -320,4 +320,21 @@ class PharmacyPlatformTest extends TestCase
         $this->actingAs($owner)->get('/pharmacy-admin')->assertOk()->assertSee('Live Inventory');
         $this->actingAs($owner)->get('/pharmacy-admin/sales-report')->assertOk()->assertSee('No invoices matched');
     }
+
+    public function test_pharmacy_admin_post_login_works_without_405(): void
+    {
+        $this->get('/pharmacy-admin/login')->assertOk()->assertSee('pharmacy-admin/login');
+
+        $this->post('/pharmacy-admin/login', [
+            'email'    => 'owner@apollocare-rx.com',
+            'password' => 'wrong-password',
+        ])->assertSessionHasErrors('email');
+
+        $this->post('/pharmacy-admin/login', [
+            'email'    => 'owner@apollocare-rx.com',
+            'password' => 'password',
+        ])->assertRedirect();
+
+        $this->assertAuthenticated();
+    }
 }
