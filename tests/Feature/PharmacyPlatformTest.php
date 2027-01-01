@@ -266,4 +266,37 @@ class PharmacyPlatformTest extends TestCase
         $this->get('/apollocare-rx/gallery')->assertOk();
         $this->get('/apollocare-rx/contact')->assertOk();
     }
+
+    public function test_pharmacy_dashboard_and_sales_report_with_rbac(): void
+    {
+        $owner = User::where('email', 'owner@apollocare-rx.com')->firstOrFail();
+        $dispenser = User::where('email', 'dispenser@apollocare-rx.com')->firstOrFail();
+        $purchase = User::where('email', 'purchase@apollocare-rx.com')->firstOrFail();
+
+        $this->actingAs($owner)
+            ->get('/pharmacy-admin')
+            ->assertOk()
+            ->assertSee('Pharmacy Operations Dashboard')
+            ->assertSee('Sales vs. Purchase Spend');
+
+        $this->actingAs($owner)
+            ->get('/pharmacy-admin/sales-report')
+            ->assertOk()
+            ->assertSee('Pharmacy Sales Report')
+            ->assertSee('Gross Profit')
+            ->assertSee('RX-2026-1001');
+
+        // Dispenser can view Sales Report but COGS/Gross Profit are hidden
+        $this->flushSession();
+        $this->actingAs($dispenser)
+            ->get('/pharmacy-admin/sales-report')
+            ->assertOk()
+            ->assertDontSee('Gross Profit');
+
+        // Purchase staff cannot access Sales Report
+        $this->flushSession();
+        $this->actingAs($purchase)
+            ->get('/pharmacy-admin/sales-report')
+            ->assertForbidden();
+    }
 }

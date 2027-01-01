@@ -10,6 +10,8 @@ use App\Models\Medicine;
 use App\Models\MedicineBatch;
 use App\Models\PharmacyInquiry;
 use App\Models\Purchase;
+use App\Models\Sale;
+use App\Models\SaleItem;
 use App\Models\Supplier;
 use App\Models\Tenant;
 use App\Models\TenantThemeConfig;
@@ -48,6 +50,8 @@ class PharmacySeeder extends Seeder
             'settings.edit',
             'tenants.manage',
             'staff.manage',
+            'reports.sales.view',
+            'reports.sales.export',
         ];
 
         foreach ($pharmacyPermissions as $perm) {
@@ -62,6 +66,7 @@ class PharmacySeeder extends Seeder
             'medicines.bulk_upload', 'bulk_upload.run', 'qr.generate', 'qr.export',
             'purchases.view', 'purchases.create', 'stock.adjust',
             'gallery.manage', 'inquiries.manage', 'cms.edit', 'settings.edit', 'staff.manage',
+            'reports.sales.view', 'reports.sales.export',
         ]);
 
         Role::firstOrCreate(['name' => 'purchase_staff', 'guard_name' => 'web'])->syncPermissions([
@@ -72,6 +77,7 @@ class PharmacySeeder extends Seeder
 
         Role::firstOrCreate(['name' => 'dispenser_staff', 'guard_name' => 'web'])->syncPermissions([
             'medicines.view', 'medicines.update', 'stock.adjust', 'qr.export', 'inquiries.manage',
+            'reports.sales.view',
         ]);
 
         Role::firstOrCreate(['name' => 'content_staff', 'guard_name' => 'web'])->syncPermissions([
@@ -383,5 +389,79 @@ class PharmacySeeder extends Seeder
                 'status'    => 'new',
             ]
         );
+
+        // Seed 12 Realistic Sales Invoices for Dashboard & Sales Report
+        if (Sale::where('tenant_id', $apollo->id)->doesntExist() && count($seededMeds) >= 8) {
+            $ownerUser = User::where('email', 'owner@apollocare-rx.com')->first();
+            $dispUser = User::where('email', 'dispenser@apollocare-rx.com')->first();
+            $payments = ['upi', 'cash', 'card', 'upi', 'credit', 'cash', 'upi', 'card', 'upi', 'cash', 'upi', 'card'];
+            $customers = [
+                'Aarav Tiwari', 'Meera Singh', 'Walk-in Customer', 'Rajesh Khanna',
+                'Sunita Devi', 'Walk-in Customer', 'Karan Malhotra', 'Pooja Nair',
+                'Deepak Joshi', 'Anjali Mishra', 'Walk-in Customer', 'Suresh Gupta',
+            ];
+
+            for ($i = 0; $i < 12; $i++) {
+                $daysAgo = $i === 0 ? 0 : ($i <= 3 ? $i : ($i * 2));
+                $medPair = $seededMeds[$i % count($seededMeds)];
+                $medPair2 = $seededMeds[($i + 3) % count($seededMeds)];
+                [$m1, $b1] = $medPair;
+                [$m2, $b2] = $medPair2;
+
+                $q1 = ($i % 3) + 1;
+                $q2 = ($i % 2) + 1;
+                $sub = round(($m1->selling_price * $q1) + ($m2->selling_price * $q2), 2);
+                $disc = $i % 4 === 0 ? round($sub * 0.05, 2) : 0;
+                $tax = round(($sub - $disc) * 0.12, 2);
+                $refund = $i === 5 ? round($m1->selling_price, 2) : 0;
+                $net = round($sub - $disc + $tax - $refund, 2);
+                $cogs = round(($m1->purchase_price * $q1) + ($m2->purchase_price * $q2), 2);
+
+                $sale = Sale::create([
+                    'tenant_id'       => $apollo->id,
+                    'invoice_no'      => 'RX-2026-' . str_pad((string) (1001 + $i), 4, '0', STR_PAD_LEFT),
+                    'sale_date'       => now()->subDays($daysAgo)->subHours($i % 6),
+                    'customer_name'   => $customers[$i],
+                    'customer_phone'  => '+91 98' . str_pad((string) (10000000 + $i * 123456), 8, '0', STR_PAD_LEFT),
+                    'payment_method'  => $payments[$i],
+                    'subtotal'        => $sub,
+                    'discount_amount' => $disc,
+                    'tax_amount'      => $tax,
+                    'refund_amount'   => $refund,
+                    'net_amount'      => $net,
+                    'cogs_amount'     => $cogs,
+                    'status'          => $refund > 0 ? 'partial_refund' : 'completed',
+                    'served_by'       => ($i % 2 === 0 ? $dispUser?->id : $ownerUser?->id),
+                ]);
+
+                SaleItem::create([
+                    'tenant_id'       => $apollo->id,
+                    'sale_id'         => $sale->id,
+                    'medicine_id'     => $m1->id,
+                    'batch_id'        => $b1->id,
+                    'batch_no'        => $b1->batch_no,
+                    'qty'             => $q1,
+                    'unit_price'      => $m1->selling_price,
+                    'cost_price'      => $m1->purchase_price,
+                    'discount_amount' => $disc,
+                    'tax_amount'      => round($tax * 0.6, 2),
+                    'line_total'      => round($m1->selling_price * $q1, 2),
+                ]);
+
+                SaleItem::create([
+                    'tenant_id'       => $apollo->id,
+                    'sale_id'         => $sale->id,
+                    'medicine_id'     => $m2->id,
+                    'batch_id'        => $b2->id,
+                    'batch_no'        => $b2->batch_no,
+                    'qty'             => $q2,
+                    'unit_price'      => $m2->selling_price,
+                    'cost_price'      => $m2->purchase_price,
+                    'discount_amount' => 0,
+                    'tax_amount'      => round($tax * 0.4, 2),
+                    'line_total'      => round($m2->selling_price * $q2, 2),
+                ]);
+            }
+        }
     }
 }

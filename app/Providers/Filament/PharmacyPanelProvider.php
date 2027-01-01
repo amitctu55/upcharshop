@@ -3,7 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pharmacy\Pages\Auth\PharmacyLogin;
-use App\Filament\Pharmacy\Widgets\PharmacyStatsWidget;
+use App\Filament\Pharmacy\Pages\PharmacyDashboard;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -34,10 +34,7 @@ class PharmacyPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Pharmacy/Resources'), for: 'App\\Filament\\Pharmacy\\Resources')
             ->discoverPages(in: app_path('Filament/Pharmacy/Pages'), for: 'App\\Filament\\Pharmacy\\Pages')
             ->pages([
-                Pages\Dashboard::class,
-            ])
-            ->widgets([
-                PharmacyStatsWidget::class,
+                PharmacyDashboard::class,
             ])
             ->renderHook(
                 \Filament\View\PanelsRenderHook::TOPBAR_START,
