@@ -25,7 +25,7 @@ jobs:
       - name: Prepare Test Env & Run PHPUnit
         env:
           DB_CONNECTION: sqlite
-          DB_DATABASE: :memory:
+          DB_DATABASE: ":memory:"
         run: |
           cp .env.example .env
           php artisan key:generate
