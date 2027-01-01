@@ -65,12 +65,18 @@
 }
 
 /* Enforce full-width breathing room inside Filament main */
+.fi-main, .fi-main-ctn, .fi-page {
+    min-width: 0 !important;
+}
+
 .rx-dash-wrap {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     color: var(--text-main);
     display: flex;
     flex-direction: column;
     gap: var(--sp-3);
+    min-width: 0;
+    width: 100%;
 }
 
 .rx-num {
@@ -201,6 +207,8 @@
     box-shadow: var(--shadow-card);
     text-decoration: none;
     color: inherit;
+    min-width: 0;
+    overflow: hidden;
     transition: transform 200ms var(--ease-ui), box-shadow 200ms var(--ease-ui), border-color 200ms var(--ease-ui);
 }
 .rx-kpi-card:hover {

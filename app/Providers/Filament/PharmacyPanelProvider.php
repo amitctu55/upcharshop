@@ -37,6 +37,10 @@ class PharmacyPanelProvider extends PanelProvider
                 PharmacyDashboard::class,
             ])
             ->renderHook(
+                \Filament\View\PanelsRenderHook::HEAD_END,
+                fn (): string => '<style>.fi-main,.fi-main-ctn,.fi-page{min-width:0!important;}</style>'
+            )
+            ->renderHook(
                 \Filament\View\PanelsRenderHook::TOPBAR_START,
                 fn (): string => \Illuminate\Support\Facades\Blade::render("@include('filament.pharmacy.demo-badge')")
             )

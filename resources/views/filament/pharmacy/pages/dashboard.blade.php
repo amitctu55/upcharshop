@@ -20,8 +20,8 @@
                     <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#5eead4;">
                         Clinical Operations &amp; Live Inventory
                     </div>
-                    <h2 style="font-size:1.563rem; font-weight:800; letter-spacing:-0.02em; margin:4px 0 0;">
-                        Pharmacy Operations Dashboard
+                    <h2 style="font-size:1.35rem; font-weight:800; letter-spacing:-0.02em; margin:4px 0 0;">
+                        Live Inventory, Sales &amp; Procurement Overview
                     </h2>
                 </div>
 

@@ -1,9 +1,16 @@
 <x-filament-panels::page>
 @php $r = $this->getReportData(); @endphp
 
+<style>
+    @media print {
+        .fi-sidebar, .fi-topbar, .no-print { display: none !important; }
+        .fi-main, .fi-main-ctn { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    }
+</style>
+
 <div class="space-y-6">
     {{-- Filter Bar --}}
-    <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm space-y-4">
+    <div class="no-print bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
                 @foreach(['today' => 'Today', '7d' => '7D', '30d' => '30D', 'month' => 'This Month', 'custom' => 'Custom'] as $k => $lbl)
