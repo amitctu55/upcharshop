@@ -1,0 +1,78 @@
+name: CD / Deploy to CloudOnFire FTP
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  test-before-deploy:
+    name: Verify Tests Before Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo, sqlite, pdo_sqlite, bcmath, gd, fileinfo, zip
+          tools: composer:v2
+
+      - name: Install Dependencies (Dev + Test)
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Test Env & Run PHPUnit
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: :memory:
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php tests/lint.php
+          php artisan test
+
+  deploy-ftp:
+    name: Deploy to Upchar.shop (CloudOnFire)
+    needs: test-before-deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, bcmath, gd, fileinfo, zip
+          tools: composer:v2
+
+      - name: Install Production Dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+
+      - name: Ensure Storage & Cache Directories Exist
+        run: |
+          mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+          chmod -R 755 storage bootstrap/cache
+
+      - name: Sync Files via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          server-dir: ${{ secrets.FTP_REMOTE_DIR || 'public_html/' }}
+          exclude: |
+            **/.git*
+            **/.github/**
+            **/node_modules/**
+            **/tests/**
+            **/scratch/**
+            **/.env
+            **/.env.*
+            database/database.sqlite
+            storage/logs/*.log
+            storage/framework/sessions/*
+            storage/framework/views/*
+            storage/framework/cache/data/*
