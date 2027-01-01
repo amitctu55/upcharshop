@@ -25,8 +25,11 @@ class DemoSeeder extends Seeder
         $super->assignRole('super_admin');
 
         foreach ([
-            ['slug' => 'democare', 'name' => 'DemoCare Hospital',       'primary_color' => '#0E7C6B'],
-            ['slug' => 'lifeline', 'name' => 'LifeLine Medical Center', 'primary_color' => '#2456E6'],
+            ['slug' => 'democare', 'name' => 'DemoCare Hospital',                 'primary_color' => '#0E7C6B'],
+            ['slug' => 'lifeline', 'name' => 'LifeLine Medical Center',           'primary_color' => '#2456E6'],
+            ['slug' => 'heritage-hospital', 'name' => 'Heritage Hospital',        'primary_color' => '#0d9488'],
+            ['slug' => 'apex-superspeciality', 'name' => 'Apex Superspeciality',  'primary_color' => '#2563eb'],
+            ['slug' => 'hope-trauma', 'name' => 'Hope Trauma Center',             'primary_color' => '#dc2626'],
         ] as $data) {
             $hospital = Hospital::firstOrCreate(['slug' => $data['slug']], $data + [
                 'tagline' => 'Caring for life',
@@ -37,6 +40,10 @@ class DemoSeeder extends Seeder
                 'appointment_settings' => ['slot_duration' => 15, 'auto_confirm' => true, 'advance_days' => 30],
                 'seo' => ['title' => $data['name'], 'description' => 'Multi-speciality hospital'],
             ]);
+
+            if ($hospital->departments()->exists()) {
+                continue;
+            }
 
             // Staff
             foreach ([['admin@', 'hospital_admin'], ['front@', 'receptionist'], ['editor@', 'content_editor']] as [$prefix, $role]) {
