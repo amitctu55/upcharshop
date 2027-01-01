@@ -42,6 +42,12 @@
     </script>
 
     <style>
+        :root {
+            --primary: #0d9488;
+            --accent: #0f766e;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+        }
         [x-cloak] { display: none !important; }
         
         /* Subtle grid & gradient background */
@@ -91,7 +97,11 @@
                     <strong class="text-white">+91 7607777883</strong>
                 </a>
                 <span>&bull;</span>
-                <a href="/admin/login" class="text-brand-400 hover:text-brand-300 font-semibold transition">
+                <a href="{{ url('/demo') }}" class="text-amber-400 hover:text-amber-300 font-semibold transition">
+                    Pharmacy 1-Click Demo
+                </a>
+                <span>&bull;</span>
+                <a href="{{ url('/admin/login') }}" class="text-brand-400 hover:text-brand-300 font-semibold transition">
                     Platform Super Admin Login &rarr;
                 </a>
             </div>
@@ -117,8 +127,13 @@
                 </div>
             </a>
 
-            {{-- Nav links --}}
-            <nav class="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-700">
+            {{-- Nav links + Suite Switcher --}}
+            <nav class="hidden md:flex items-center gap-5 text-xs font-semibold text-slate-700">
+                <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200 text-[11px]">
+                    <a href="#suite-demos" class="px-2.5 py-1 rounded-lg bg-white text-brand-700 font-bold shadow-sm">All-in-One</a>
+                    <a href="#templates" class="px-2.5 py-1 rounded-lg hover:text-brand-600">Hospitals</a>
+                    <a href="#pharmacy-suite" class="px-2.5 py-1 rounded-lg hover:text-teal-700">Pharmacy</a>
+                </div>
                 <a href="#templates" class="hover:text-brand-600 transition">Template Gallery</a>
                 <a href="#how-it-works" class="hover:text-brand-600 transition">How It Works</a>
                 <a href="#features" class="hover:text-brand-600 transition">Platform Features</a>
@@ -160,25 +175,29 @@
                     <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-xs font-bold text-brand-800 shadow-sm">
                             <span class="flex h-2 w-2 rounded-full bg-brand-600"></span>
-                            <span>For Hospital Owners, Doctors &amp; Healthcare Facilities</span>
+                            <span>Complete Hospital + Pharmacy Software Suite &bull; Upchar.shop</span>
                         </div>
 
                         <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold text-navy-950 tracking-tight leading-[1.12]">
-                            Launch Your Hospital's <span class="bg-gradient-to-r from-brand-600 to-teal-500 bg-clip-text text-transparent">Digital Frontdesk</span> in 48 Hours
+                            Launch Your Hospital's <span class="bg-gradient-to-r from-brand-600 to-teal-500 bg-clip-text text-transparent">Digital Frontdesk</span> &amp; Pharmacy in 48 Hours
                         </h1>
 
                         <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                            Stop losing patients to outdated, static websites. Choose a specialized medical design, connect your doctors' OPD schedules, and launch an enterprise patient booking portal without hiring an agency.
+                            Stop losing patients to outdated, static websites. Choose a specialized medical or pharmacy design, connect your doctors' OPD schedules or medicine stock &amp; QR labels, and launch an enterprise portal without hiring an agency.
                         </p>
 
                         {{-- Action Buttons --}}
-                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+                        <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
                             <a href="#templates" 
                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/30 transition transform hover:-translate-y-0.5">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                                 </svg>
                                 <span>Browse 8+ Medical Templates</span>
+                            </a>
+                            <a href="{{ url('/pharmacy') }}"
+                               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-sm transition">
+                                <span>Pharmacy Live Demo &rarr;</span>
                             </a>
                             <a href="#how-it-works" 
                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm border border-slate-200 shadow-sm transition">
@@ -569,6 +588,11 @@
             </div>
         </section>
 
+        {{-- Unified Hospital + Pharmacy Showcase, Pharmacy Demos & Combined RBAC --}}
+        @include('platform.partials.demo-showcase')
+        @include('platform.partials.pharmacy-section')
+        @include('platform.partials.combined-architecture')
+
         {{-- 5. Social Proof (Trusted by 100+ Hospitals) --}}
         <section id="social-proof" class="py-16 sm:py-20 bg-slate-900 text-white relative overflow-hidden">
             <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
@@ -695,10 +719,10 @@
             <div>
                 <h4 class="font-bold text-white uppercase tracking-wider text-[11px] mb-3">Healthcare Portals</h4>
                 <ul class="space-y-2">
-                    <li><a href="http://heritage-hospital.localhost:8000/" target="_blank" class="hover:text-white transition">Heritage Hospital Demo</a></li>
-                    <li><a href="http://apex-superspeciality.localhost:8000/" target="_blank" class="hover:text-white transition">Apex Superspeciality Demo</a></li>
-                    <li><a href="http://hope-trauma.localhost:8000/" target="_blank" class="hover:text-white transition">Hope Trauma Center Demo</a></li>
-                    <li><a href="/admin/login" class="hover:text-white transition">Super Admin Console</a></li>
+                    <li><a href="http://heritage-hospital.localhost:8000/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Heritage Hospital Demo</a></li>
+                    <li><a href="http://apex-superspeciality.localhost:8000/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Apex Superspeciality Demo</a></li>
+                    <li><a href="http://hope-trauma.localhost:8000/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Hope Trauma Center Demo</a></li>
+                    <li><a href="{{ url('/admin/login') }}" class="hover:text-white transition">Super Admin Console</a></li>
                 </ul>
             </div>
 
@@ -716,7 +740,7 @@
         <div class="max-w-7xl mx-auto pt-6 border-t border-navy-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
             <div>&copy; {{ date('Y') }} Workboat Media Private Limited. All rights reserved. <span class="text-slate-200 font-semibold">upchar.shop</span> &bull; Upchar Health Network &trade;.</div>
             <div class="flex items-center gap-4">
-                <a href="/admin/login" class="text-slate-300 hover:text-white">Admin Login</a>
+                <a href="{{ url('/admin/login') }}" class="text-slate-300 hover:text-white">Admin Login</a>
                 <span>&bull;</span>
                 <span>CIN: U80302UP2019PTC120912</span>
                 <span>&bull;</span>

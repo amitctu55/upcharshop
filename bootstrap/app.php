@@ -13,10 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->validateCsrfTokens(except: [
             'platform/book-design',
+            'pharmacy/book-design',
         ]);
 
         $middleware->alias([
             'hospital'           => \App\Http\Middleware\ResolveHospital::class,
+            'pharmacy'           => \App\Http\Middleware\ResolvePharmacyTenant::class,
             'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission'         => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,

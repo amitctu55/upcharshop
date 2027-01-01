@@ -45,6 +45,7 @@
     41 => 'Spatie\\Permission\\PermissionServiceProvider',
     42 => 'App\\Providers\\AppServiceProvider',
     43 => 'App\\Providers\\Filament\\AdminPanelProvider',
+    44 => 'App\\Providers\\Filament\\PharmacyPanelProvider',
   ),
   'eager' => 
   array (
@@ -78,6 +79,7 @@
     27 => 'Spatie\\Permission\\PermissionServiceProvider',
     28 => 'App\\Providers\\AppServiceProvider',
     29 => 'App\\Providers\\Filament\\AdminPanelProvider',
+    30 => 'App\\Providers\\Filament\\PharmacyPanelProvider',
   ),
   'deferred' => 
   array (
