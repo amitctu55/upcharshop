@@ -535,7 +535,7 @@
                         font: this.fontFamily,
                         header_style: this.headerStyle,
                     });
-                    return `{{ url('/p') }}/${this.demoSlug}?${params.toString()}`;
+                    return `{{ url('/') }}/${this.demoSlug}?${params.toString()}`;
                 },
                 openBooking() {
                     this.bookingSuccess = false;

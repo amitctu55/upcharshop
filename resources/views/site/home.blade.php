@@ -11,7 +11,7 @@
             <p class="text-white/80 mb-8">{{ $banners->first()->sub_heading ?? $hospital->tagline }}</p>
             <div class="flex gap-3">
                 <a href="{{ route('site.book') }}" class="bg-[var(--primary)] hover:opacity-90 text-white font-semibold px-6 py-3 rounded-lg">Book Appointment</a>
-                <a href="/departments" class="border border-white/40 hover:bg-white/10 px-6 py-3 rounded-lg font-semibold">Our Departments</a>
+                <a href="{{ $hospitalBase ?? '' }}/departments" class="border border-white/40 hover:bg-white/10 px-6 py-3 rounded-lg font-semibold">Our Departments</a>
             </div>
         </div>
         @if($banners->first()?->image)
@@ -39,7 +39,7 @@
     <h2 class="font-display text-3xl font-bold text-[var(--secondary)] mb-8 text-center">Our Departments</h2>
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach($departments as $d)
-        <a href="/departments/{{ $d->slug }}" class="bg-white rounded-xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition border border-gray-100">
+        <a href="{{ $hospitalBase ?? '' }}/departments/{{ $d->slug }}" class="bg-white rounded-xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition border border-gray-100">
             <div class="text-3xl mb-3">{{ $d->icon ?? '🏥' }}</div>
             <h3 class="font-display font-bold text-lg mb-1">{{ $d->name }}</h3>
             <p class="text-sm text-gray-500">{{ $d->short_description }}</p>
@@ -113,7 +113,7 @@
 <section class="max-w-6xl mx-auto px-4 pb-16">
     <div class="flex justify-between items-center mb-6">
         <h2 class="font-display text-3xl font-bold text-[var(--secondary)]">Our Gallery</h2>
-        <a href="/gallery" class="text-sm font-semibold text-[var(--primary)]">View all →</a>
+        <a href="{{ $hospitalBase ?? '' }}/gallery" class="text-sm font-semibold text-[var(--primary)]">View all →</a>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         @foreach($galleries as $g)

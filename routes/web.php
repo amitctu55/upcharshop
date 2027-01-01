@@ -34,6 +34,7 @@ Route::get('/', function (Request $request) {
         }
         app()->instance('current.hospital', $hospital);
         view()->share('hospital', $hospital);
+        view()->share('hospitalBase', url('/'));
 
         return app(HomeController::class)->index();
     }
@@ -118,12 +119,12 @@ Route::post('/demo/login/{demoAccount}', [PharmacyDemoPortalController::class, '
 Route::post('/demo/reset', [PharmacyDemoPortalController::class, 'resetDemo'])->name('pharmacy.demo.reset');
 
 Route::prefix('p/{tenant}')->middleware('pharmacy')->group(function () {
-    Route::get('/', [PharmacyStorefrontController::class, 'home'])->name('pharmacy.home');
-    Route::get('/medicine/{medicine}', [PharmacyStorefrontController::class, 'medicine'])->name('pharmacy.medicine');
-    Route::get('/about', [PharmacyStorefrontController::class, 'about'])->name('pharmacy.about');
-    Route::get('/gallery', [PharmacyStorefrontController::class, 'gallery'])->name('pharmacy.gallery');
-    Route::get('/contact', [PharmacyStorefrontController::class, 'contact'])->name('pharmacy.contact');
-    Route::post('/contact', [PharmacyStorefrontController::class, 'storeContact'])->name('pharmacy.contact.store');
+    Route::get('/', [PharmacyStorefrontController::class, 'home'])->name('pharmacy.legacy.home');
+    Route::get('/medicine/{medicine}', [PharmacyStorefrontController::class, 'medicine'])->name('pharmacy.legacy.medicine');
+    Route::get('/about', [PharmacyStorefrontController::class, 'about'])->name('pharmacy.legacy.about');
+    Route::get('/gallery', [PharmacyStorefrontController::class, 'gallery'])->name('pharmacy.legacy.gallery');
+    Route::get('/contact', [PharmacyStorefrontController::class, 'contact'])->name('pharmacy.legacy.contact');
+    Route::post('/contact', [PharmacyStorefrontController::class, 'storeContact'])->name('pharmacy.legacy.contact.store');
 });
 
 Route::middleware('auth')->group(function () {
@@ -161,4 +162,102 @@ Route::middleware('auth')->group(function () {
             'Content-Disposition' => 'attachment; filename="' . $medicine->slug . '-qr.svg"',
         ]);
     })->name('pharmacy.qr-download');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Path-Based Multi-Tenant Portals: /{slug} (Hospitals & Pharmacies)
+|--------------------------------------------------------------------------
+| Central routes above (/admin, /pharmacy, /pharmacy-admin, /demo, /login, /p)
+| are matched first and excluded by the negative lookahead below.
+*/
+$reservedPattern = '(?!admin|pharmacy|pharmacy-admin|demo|platform|login|p|up|livewire|filament|storage|departments|doctors|gallery|news|contact|page|appointment)[a-z0-9\-]+';
+
+Route::get('/{tenant}', function (Request $request, string $tenant) {
+    $hospital = Hospital::where('slug', $tenant)->first();
+    if ($hospital) {
+        if ($hospital->status !== 'active') {
+            return response()->view('site.maintenance', ['hospital' => $hospital], 503);
+        }
+        app()->instance('current.hospital', $hospital);
+        view()->share('hospital', $hospital);
+        view()->share('hospitalBase', url('/' . $hospital->slug));
+
+        return app(HomeController::class)->index();
+    }
+
+    $pharmacy = Tenant::with('themeConfig')->where('slug', $tenant)->first();
+    if ($pharmacy) {
+        if ($pharmacy->status !== 'active') {
+            return response()->view('pharmacy.storefront.maintenance', ['tenant' => $pharmacy], 503);
+        }
+        app()->instance('current.tenant', $pharmacy);
+        view()->share('tenant', $pharmacy);
+        view()->share('theme', \App\Http\Middleware\ResolvePharmacyTenant::effectiveTheme($pharmacy, $request));
+
+        return app(PharmacyStorefrontController::class)->home($request, $pharmacy);
+    }
+
+    abort(404);
+})->where('tenant', $reservedPattern)->name('pharmacy.home');
+
+Route::prefix('{slug}')->where(['slug' => $reservedPattern])->middleware('hospital')->group(function () {
+    Route::get('/departments', [DepartmentController::class, 'index']);
+    Route::get('/departments/{deptSlug}', [DepartmentController::class, 'show']);
+    Route::get('/doctors', [DoctorController::class, 'index']);
+    Route::get('/doctors/{doctorSlug}', [DoctorController::class, 'show']);
+    Route::get('/news', [PostController::class, 'index']);
+    Route::get('/news/{postSlug}', [PostController::class, 'show']);
+    Route::get('/page/{pageSlug}', [PageController::class, 'show']);
+    Route::get('/appointment', [AppointmentController::class, 'create']);
+    Route::get('/appointment/slots/{doctor}/{date}', [AppointmentController::class, 'slots']);
+    Route::post('/appointment', [AppointmentController::class, 'store']);
+    Route::get('/appointment/success/{reference}', [AppointmentController::class, 'success']);
+});
+
+Route::prefix('{tenant}')->where(['tenant' => $reservedPattern])->group(function () {
+    Route::get('/medicine/{medicine}', [PharmacyStorefrontController::class, 'medicine'])->middleware('pharmacy')->name('pharmacy.medicine');
+    Route::get('/about', [PharmacyStorefrontController::class, 'about'])->middleware('pharmacy')->name('pharmacy.about');
+
+    Route::get('/gallery', function (Request $request, string $tenant) {
+        if ($hospital = Hospital::where('slug', $tenant)->first()) {
+            app()->instance('current.hospital', $hospital);
+            view()->share('hospital', $hospital);
+            view()->share('hospitalBase', url('/' . $hospital->slug));
+            return app(GalleryController::class)->index();
+        }
+        $pharmacy = Tenant::with('themeConfig')->where('slug', $tenant)->firstOrFail();
+        app()->instance('current.tenant', $pharmacy);
+        view()->share('tenant', $pharmacy);
+        view()->share('theme', \App\Http\Middleware\ResolvePharmacyTenant::effectiveTheme($pharmacy, $request));
+        return app(PharmacyStorefrontController::class)->gallery($request, $pharmacy);
+    })->name('pharmacy.gallery');
+
+    Route::get('/contact', function (Request $request, string $tenant) {
+        if ($hospital = Hospital::where('slug', $tenant)->first()) {
+            app()->instance('current.hospital', $hospital);
+            view()->share('hospital', $hospital);
+            view()->share('hospitalBase', url('/' . $hospital->slug));
+            return app(ContactController::class)->create();
+        }
+        $pharmacy = Tenant::with('themeConfig')->where('slug', $tenant)->firstOrFail();
+        app()->instance('current.tenant', $pharmacy);
+        view()->share('tenant', $pharmacy);
+        view()->share('theme', \App\Http\Middleware\ResolvePharmacyTenant::effectiveTheme($pharmacy, $request));
+        return app(PharmacyStorefrontController::class)->contact($request, $pharmacy);
+    })->name('pharmacy.contact');
+
+    Route::post('/contact', function (Request $request, string $tenant) {
+        if ($hospital = Hospital::where('slug', $tenant)->first()) {
+            app()->instance('current.hospital', $hospital);
+            view()->share('hospital', $hospital);
+            view()->share('hospitalBase', url('/' . $hospital->slug));
+            return app(ContactController::class)->store($request);
+        }
+        $pharmacy = Tenant::with('themeConfig')->where('slug', $tenant)->firstOrFail();
+        app()->instance('current.tenant', $pharmacy);
+        view()->share('tenant', $pharmacy);
+        view()->share('theme', \App\Http\Middleware\ResolvePharmacyTenant::effectiveTheme($pharmacy, $request));
+        return app(PharmacyStorefrontController::class)->storeContact($request, $pharmacy);
+    })->name('pharmacy.contact.store');
 });

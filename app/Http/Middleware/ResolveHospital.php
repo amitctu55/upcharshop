@@ -11,13 +11,17 @@ class ResolveHospital
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $host = $request->getHost();
+        $pathSlug = $request->route('slug');
+        if (is_string($pathSlug) && $pathSlug !== '') {
+            $hospital = Hospital::where('slug', $pathSlug)->first();
+        } else {
+            $host = $request->getHost();
+            $subdomain = $this->subdomain($host);
 
-        $subdomain = $this->subdomain($host);
-
-        $hospital = Hospital::where('custom_domain', $host)
-            ->when($subdomain !== '', fn ($query) => $query->orWhere('slug', $subdomain))
-            ->first();
+            $hospital = Hospital::where('custom_domain', $host)
+                ->when($subdomain !== '', fn ($query) => $query->orWhere('slug', $subdomain))
+                ->first();
+        }
 
         if (! $hospital) {
             abort(404, 'Hospital tenant not found.');
@@ -27,8 +31,13 @@ class ResolveHospital
             return response()->view('site.maintenance', ['hospital' => $hospital], 503);
         }
 
+        $hospitalBase = (is_string($pathSlug) && $pathSlug !== '') ? url('/' . $hospital->slug) : url('/');
+        if (is_string($pathSlug) && $pathSlug !== '') {
+            $request->route()?->forgetParameter('slug');
+        }
         app()->instance('current.hospital', $hospital);
         view()->share('hospital', $hospital);
+        view()->share('hospitalBase', $hospitalBase);
 
         return $next($request);
     }

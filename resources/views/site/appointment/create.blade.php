@@ -33,7 +33,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('site.book.store') }}" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-6">
+    <form method="POST" action="{{ ($hospitalBase ?? url('/')) }}/appointment" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-6">
         @csrf
 
         {{-- Hidden fields to guarantee values are submitted even when previous step divs are hidden --}}
@@ -308,7 +308,7 @@ function booking() {
             if (!this.doctorId || !this.date) return;
             this.loading = true;
             try {
-                const r = await fetch(`/appointment/slots/${this.doctorId}/${this.date}`);
+                const r = await fetch(`{{ ($hospitalBase ?? url('/')) }}/appointment/slots/${this.doctorId}/${this.date}`);
                 if (r.ok) {
                     this.slots = await r.json();
                 } else {

@@ -243,6 +243,27 @@ class PharmacyPlatformTest extends TestCase
             ->assertSee('+91 7607777883')
             ->assertSee('Interactive Hospital &amp; Pharmacy Demo Showcase', false)
             ->assertSee('ApolloCare Rx Pharmacy')
-            ->assertSee('Unified RBAC, Database CMS');
+            ->assertSee('Unified RBAC, Database CMS')
+            ->assertDontSee('.localhost:8000');
+    }
+
+    public function test_path_based_hospital_and_pharmacy_portals_work(): void
+    {
+        \App\Models\Hospital::create([
+            'slug'   => 'heritage-hospital',
+            'name'   => 'Heritage Hospital',
+            'status' => 'active',
+        ]);
+
+        $this->get('/heritage-hospital')->assertOk()->assertSee('Heritage Hospital');
+        $this->get('/heritage-hospital/departments')->assertOk();
+        $this->get('/heritage-hospital/doctors')->assertOk();
+        $this->get('/heritage-hospital/appointment')->assertOk();
+
+        $this->get('/apollocare-rx')->assertOk()->assertSee('ApolloCare Rx Pharmacy');
+        $this->get('/apollocare-rx/medicine/dolo-650mg-tablet')->assertOk()->assertSee('<svg', false);
+        $this->get('/apollocare-rx/about')->assertOk();
+        $this->get('/apollocare-rx/gallery')->assertOk();
+        $this->get('/apollocare-rx/contact')->assertOk();
     }
 }

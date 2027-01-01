@@ -80,6 +80,10 @@ class AppointmentController extends Controller
             Mail::to($doctor->hospital->email)->queue(new AppointmentBooked($appointment));
         }
 
+        if ($request->segment(1) === $doctor->hospital->slug) {
+            return redirect()->to(url('/' . $doctor->hospital->slug . '/appointment/success/' . $appointment->reference_code));
+        }
+
         return redirect()->route('site.book.success', $appointment->reference_code);
     }
 

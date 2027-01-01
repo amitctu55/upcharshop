@@ -19,7 +19,7 @@ class QrCodeService
         $batch = $batch ?? $medicine->nearestBatch();
 
         $tenantSlug = $medicine->tenant?->slug ?? 'demo';
-        $payloadUrl = url("/p/{$tenantSlug}/medicine/{$medicine->slug}");
+        $payloadUrl = url("/{$tenantSlug}/medicine/{$medicine->slug}");
 
         $payloadJson = [
             'v'            => 1,

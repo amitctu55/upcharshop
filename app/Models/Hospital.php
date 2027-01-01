@@ -37,29 +37,17 @@ class Hospital extends Model
     }
 
     /**
-     * Build environment-aware tenant URL:
-     * - Production: https://{slug}.upchar.shop{path}
-     * - Local Artisan (:8000): http://{slug}.localhost:8000{path}
-     * - Local XAMPP (/hp/public): http://localhost/hp/public{path}?tenant={slug}
+     * Build path-based tenant URL:
+     * - Production: https://upchar.shop/{slug}{path}
+     * - Local Artisan (:8000): http://localhost:8000/{slug}{path}
+     * - Local XAMPP (/hp/public): http://localhost/hp/public/{slug}{path}
      */
     public static function tenantUrl(string $slug, string $path = '/'): string
     {
-        $path = '/' . ltrim($path, '/');
-        $host = request()?->getHost() ?? '';
-        $port = request()?->getPort();
+        $slug = trim($slug, '/');
+        $suffix = $path === '/' || $path === '' ? '' : '/' . ltrim($path, '/');
 
-        if ($host === 'localhost' || $host === '127.0.0.1' || str_ends_with($host, '.localhost')) {
-            if ((int) $port === 8000) {
-                return "http://{$slug}.localhost:8000{$path}";
-            }
-            $sep = str_contains($path, '?') ? '&' : '?';
-            return url($path) . "{$sep}tenant={$slug}";
-        }
-
-        $baseDomain = config('portals.base_domain', 'upchar.shop');
-        $scheme = request()?->isSecure() || str_starts_with((string) config('app.url'), 'https://') ? 'https' : 'http';
-
-        return "{$scheme}://{$slug}.{$baseDomain}{$path}";
+        return url('/' . $slug . $suffix);
     }
 
     public function getRouteKeyName(): string

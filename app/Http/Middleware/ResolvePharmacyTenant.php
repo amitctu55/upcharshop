@@ -33,7 +33,7 @@ class ResolvePharmacyTenant
 
     public function resolve(Request $request): ?Tenant
     {
-        $routeTenant = $request->route('tenant');
+        $routeTenant = $request->route('tenant') ?? $request->route('slug');
         if ($routeTenant instanceof Tenant) {
             return $routeTenant->loadMissing('themeConfig');
         }

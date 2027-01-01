@@ -4,7 +4,7 @@
     <h1 class="font-display text-4xl font-bold text-[var(--secondary)] mb-8">News & Articles</h1>
     <div class="grid md:grid-cols-3 gap-6">
         @foreach($posts as $post)
-        <a href="/news/{{ $post->slug }}" class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition border border-gray-100">
+        <a href="{{ $hospitalBase ?? '' }}/news/{{ $post->slug }}" class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition border border-gray-100">
             @if($post->cover)<img src="{{ asset('storage/'.$post->cover) }}" class="h-44 w-full object-cover" alt="">@endif
             <div class="p-5">
                 <div class="text-xs text-gray-400">{{ $post->publish_at?->format('d M Y') }}</div>

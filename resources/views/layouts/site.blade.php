@@ -24,9 +24,10 @@ h1,h2,h3,h4,.font-display { font-family: '{{ $hospital->font_heading ?? 'Bricola
     </div>
 </div>
 
+@php $hBase = $hospitalBase ?? url('/'); @endphp
 <header class="bg-white shadow-sm sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-        <a href="{{ route('site.home') }}" class="flex items-center gap-3">
+        <a href="{{ $hBase }}" class="flex items-center gap-3">
             @if($hospital->logo)
                 <img src="{{ asset('storage/'.$hospital->logo) }}" class="h-12" alt="{{ $hospital->name }}">
             @else
@@ -38,17 +39,17 @@ h1,h2,h3,h4,.font-display { font-family: '{{ $hospital->font_heading ?? 'Bricola
             </span>
         </a>
         <nav class="hidden lg:flex items-center gap-6 text-sm font-medium">
-            <a href="{{ route('site.home') }}" class="hover:text-[var(--primary)]">Home</a>
-            <a href="/departments" class="hover:text-[var(--primary)]">Departments</a>
-            <a href="/doctors" class="hover:text-[var(--primary)]">Doctors</a>
-            <a href="/gallery" class="hover:text-[var(--primary)]">Gallery</a>
-            <a href="/news" class="hover:text-[var(--primary)]">News</a>
-            <a href="/contact" class="hover:text-[var(--primary)]">Contact</a>
+            <a href="{{ $hBase }}" class="hover:text-[var(--primary)]">Home</a>
+            <a href="{{ $hBase }}/departments" class="hover:text-[var(--primary)]">Departments</a>
+            <a href="{{ $hBase }}/doctors" class="hover:text-[var(--primary)]">Doctors</a>
+            <a href="{{ $hBase }}/gallery" class="hover:text-[var(--primary)]">Gallery</a>
+            <a href="{{ $hBase }}/news" class="hover:text-[var(--primary)]">News</a>
+            <a href="{{ $hBase }}/contact" class="hover:text-[var(--primary)]">Contact</a>
             @foreach(\App\Models\Page::where('show_in_menu', true)->where('status', true)->get() as $p)
-                <a href="/page/{{ $p->slug }}" class="hover:text-[var(--primary)]">{{ $p->title }}</a>
+                <a href="{{ $hBase }}/page/{{ $p->slug }}" class="hover:text-[var(--primary)]">{{ $p->title }}</a>
             @endforeach
         </nav>
-        <a href="{{ route('site.book') }}" class="bg-[var(--primary)] hover:opacity-90 text-white font-semibold px-5 py-2.5 rounded-lg text-sm whitespace-nowrap">Book Appointment</a>
+        <a href="{{ $hBase }}/appointment" class="bg-[var(--primary)] hover:opacity-90 text-white font-semibold px-5 py-2.5 rounded-lg text-sm whitespace-nowrap">Book Appointment</a>
     </div>
 </header>
 
@@ -68,10 +69,10 @@ h1,h2,h3,h4,.font-display { font-family: '{{ $hospital->font_heading ?? 'Bricola
         </div>
         <div>
             <div class="font-semibold text-white mb-3">Quick Links</div>
-            <a class="block mb-1 hover:text-white" href="/departments">Departments</a>
-            <a class="block mb-1 hover:text-white" href="/doctors">Our Doctors</a>
-            <a class="block mb-1 hover:text-white" href="{{ route('site.book') }}">Book Appointment</a>
-            <a class="block mb-1 hover:text-white" href="/contact">Contact Us</a>
+            <a class="block mb-1 hover:text-white" href="{{ $hBase }}/departments">Departments</a>
+            <a class="block mb-1 hover:text-white" href="{{ $hBase }}/doctors">Our Doctors</a>
+            <a class="block mb-1 hover:text-white" href="{{ $hBase }}/appointment">Book Appointment</a>
+            <a class="block mb-1 hover:text-white" href="{{ $hBase }}/contact">Contact Us</a>
         </div>
         <div>
             <div class="font-semibold text-white mb-3">Working Hours</div>

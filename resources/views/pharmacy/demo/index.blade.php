@@ -15,7 +15,7 @@
             </div>
             <div class="flex items-center gap-4">
                 <a href="{{ url('/pharmacy') }}" class="hover:text-white">&larr; Agency Storefront</a>
-                <a href="{{ url('/p/apollocare-rx') }}" class="text-teal-400 hover:text-teal-300 font-semibold">View Demo Storefront &nearr;</a>
+                <a href="{{ url('/apollocare-rx') }}" class="text-teal-400 hover:text-teal-300 font-semibold">View Demo Storefront &nearr;</a>
             </div>
         </div>
     </div>
