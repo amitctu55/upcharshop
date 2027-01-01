@@ -309,4 +309,15 @@ class PharmacyPlatformTest extends TestCase
             ->assertSee('design-system.css')
             ->assertSee('scroll-motion.js');
     }
+
+    public function test_dashboard_and_sales_report_degrade_gracefully_without_sales_table(): void
+    {
+        \Illuminate\Support\Facades\Schema::dropIfExists('sale_items');
+        \Illuminate\Support\Facades\Schema::dropIfExists('sales');
+
+        $owner = User::where('email', 'owner@apollocare-rx.com')->firstOrFail();
+
+        $this->actingAs($owner)->get('/pharmacy-admin')->assertOk()->assertSee('Live Inventory');
+        $this->actingAs($owner)->get('/pharmacy-admin/sales-report')->assertOk()->assertSee('No invoices matched');
+    }
 }

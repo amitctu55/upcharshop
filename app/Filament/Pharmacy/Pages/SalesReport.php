@@ -9,6 +9,9 @@ use App\Models\User;
 use Carbon\Carbon;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Livewire\WithPagination;
 
 class SalesReport extends Page
@@ -123,6 +126,12 @@ class SalesReport extends Page
         $u = auth()->user();
         abort_unless($u?->isSuperAdmin() || $u?->can('reports.sales.export'), 403);
 
+        if (! Schema::hasTable('sales')) {
+            return response('Invoice No,Date,Customer,Payment,Subtotal,Discount,Tax,Refund,Net Sales,Status,Staff' . PHP_EOL, 200, [
+                'Content-Type' => 'text/csv',
+            ]);
+        }
+
         $rows = $this->baseQuery()->orderBy($this->sortBy, $this->sortDir)->get();
         $canViewCost = $u?->isSuperAdmin() || $u?->isPharmacyAdmin() || $u?->can('purchases.view');
 
@@ -166,20 +175,48 @@ class SalesReport extends Page
         $canViewCost = $u?->isSuperAdmin() || $u?->isPharmacyAdmin() || $u?->can('purchases.view');
         $canExport = $u?->isSuperAdmin() || $u?->can('reports.sales.export');
 
+        $categories = Schema::hasTable('categories')
+            ? Category::when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId))->orderBy('name')->get()
+            : collect();
+        $staffList = Schema::hasTable('users')
+            ? User::when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId), fn ($q) => $q->whereNotNull('tenant_id'))->orderBy('name')->get()
+            : collect();
+
+        if (! Schema::hasTable('sales')) {
+            Log::warning('SalesReport: missing table sales, rendering empty state.');
+            return [
+                'canViewCost'   => $canViewCost,
+                'canExport'     => $canExport,
+                'totalInvoices' => 0,
+                'grossSales'    => 0.0,
+                'discounts'     => 0.0,
+                'taxTotal'      => 0.0,
+                'refunds'       => 0.0,
+                'netSales'      => 0.0,
+                'cogs'          => 0.0,
+                'grossProfit'   => 0.0,
+                'marginPct'     => 0.0,
+                'sales'         => new LengthAwarePaginator([], 0, 10),
+                'categories'    => $categories,
+                'staffList'     => $staffList,
+                'selectedSale'  => null,
+            ];
+        }
+
         $query = $this->baseQuery();
-        $totalInvoices = (clone $query)->count();
-        $grossSales = (float) (clone $query)->sum('subtotal');
-        $discounts = (float) (clone $query)->sum('discount_amount');
-        $taxTotal = (float) (clone $query)->sum('tax_amount');
-        $refunds = (float) (clone $query)->sum('refund_amount');
-        $netSales = (float) (clone $query)->sum('net_amount');
-        $cogs = (float) (clone $query)->sum('cogs_amount');
+        $agg = (clone $query)->selectRaw('COUNT(*) as cnt, COALESCE(SUM(subtotal),0) as gross, COALESCE(SUM(discount_amount),0) as disc, COALESCE(SUM(tax_amount),0) as tax, COALESCE(SUM(refund_amount),0) as ref, COALESCE(SUM(net_amount),0) as net, COALESCE(SUM(cogs_amount),0) as cogs')->first();
+
+        $totalInvoices = (int) ($agg?->cnt ?? 0);
+        $grossSales = (float) ($agg?->gross ?? 0);
+        $discounts = (float) ($agg?->disc ?? 0);
+        $taxTotal = (float) ($agg?->tax ?? 0);
+        $refunds = (float) ($agg?->ref ?? 0);
+        $netSales = (float) ($agg?->net ?? 0);
+        $cogs = (float) ($agg?->cogs ?? 0);
         $grossProfit = $netSales - $cogs;
         $marginPct = $netSales > 0 ? round(($grossProfit / $netSales) * 100, 1) : 0.0;
 
         $sales = $query->orderBy($this->sortBy, $this->sortDir)->paginate(10);
-        $categories = Category::when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId))->orderBy('name')->get();
-        $staffList = User::when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId), fn ($q) => $q->whereNotNull('tenant_id'))->orderBy('name')->get();
         $selectedSale = $this->selectedSaleId ? Sale::with(['items.medicine.latestQrCode', 'server'])->find($this->selectedSaleId) : null;
 
         return compact(
