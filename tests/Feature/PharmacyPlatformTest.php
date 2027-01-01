@@ -299,4 +299,14 @@ class PharmacyPlatformTest extends TestCase
             ->get('/pharmacy-admin/sales-report')
             ->assertForbidden();
     }
+
+    public function test_seven_method_suite_landing_page_renders_cleanly(): void
+    {
+        $this->get('/suite')
+            ->assertOk()
+            ->assertSee('One Unified Platform for Hospitals &amp; Pharmacies.', false)
+            ->assertSee('hero-three-canvas')
+            ->assertSee('design-system.css')
+            ->assertSee('scroll-motion.js');
+    }
 }

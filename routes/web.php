@@ -113,6 +113,7 @@ Route::middleware('hospital')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::get('/pharmacy', [PharmacyPlatformController::class, 'index'])->name('pharmacy.platform');
+Route::view('/suite', 'suite.landing')->name('site.suite');
 Route::post('/pharmacy/book-design', [PharmacyPlatformController::class, 'bookDesign'])->name('pharmacy.book-design');
 Route::get('/demo', [PharmacyDemoPortalController::class, 'index'])->name('pharmacy.demo');
 Route::post('/demo/login/{demoAccount}', [PharmacyDemoPortalController::class, 'quickLogin'])->name('pharmacy.demo.login');
@@ -171,7 +172,7 @@ Route::middleware('auth')->group(function () {
 | Central routes above (/admin, /pharmacy, /pharmacy-admin, /demo, /login, /p)
 | are matched first and excluded by the negative lookahead below.
 */
-$reservedPattern = '(?!admin|pharmacy|pharmacy-admin|demo|platform|login|p|up|livewire|filament|storage|departments|doctors|gallery|news|contact|page|appointment)[a-z0-9\-]+';
+$reservedPattern = '(?!admin|pharmacy|pharmacy-admin|demo|platform|login|p|suite|up|livewire|filament|storage|departments|doctors|gallery|news|contact|page|appointment)[a-z0-9\-]+';
 
 Route::get('/{tenant}', function (Request $request, string $tenant) {
     $hospital = Hospital::where('slug', $tenant)->first();
