@@ -15,4 +15,5 @@ return [
     'pharmacy_store_url'       => env('PHARMACY_STORE_URL', '/pharmacy'),
     'pharmacy_demo_url'        => env('PHARMACY_DEMO_URL', '/demo'),
     'pharmacy_admin_login_url' => env('PHARMACY_ADMIN_LOGIN_URL', '/pharmacy-admin/login'),
+    'enable_demo_autofill'     => env('ENABLE_DEMO_AUTOFILL', false),
 ];

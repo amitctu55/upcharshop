@@ -1,8 +1,11 @@
 <x-filament-panels::page.simple>
     @php
         $hospital = $this->getCurrentHospital();
-        $tenantSlug = $hospital ? $hospital->slug : 'lifeline';
+        $tenantSlug = $this->getTenantSlug();
+        $adminEmail = "admin@{$tenantSlug}.com";
+        $frontEmail = "front@{$tenantSlug}.com";
         $brandColor = $hospital?->primary_color ?? '#0d9488';
+        $showDemo = $this->showDemoAutofill();
     @endphp
 
     {{-- Brand Header Graphic --}}
@@ -50,9 +53,19 @@
 
     {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, scopes: $this->getRenderHookScopes()) }}
 
-    {{-- Quick Demo Credentials Card with Instant Auto-fill --}}
+    {{-- Quick Demo Credentials Card with Instant Auto-fill (disabled in production unless ENABLE_DEMO_AUTOFILL=true) --}}
+    @if ($showDemo)
     <div class="mt-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 p-4.5 text-xs shadow-sm"
-         x-data="{ tab: 'hospital' }">
+         x-data="{
+             fillDemo(email) {
+                 $wire.set('data.email', email, false);
+                 $wire.set('data.password', 'password', false);
+                 const e = document.getElementById('data.email');
+                 if (e) { e.value = email; e.dispatchEvent(new Event('input', { bubbles: true })); }
+                 const p = document.getElementById('data.password');
+                 if (p) { p.value = 'password'; p.dispatchEvent(new Event('input', { bubbles: true })); }
+             }
+         }">
         <div class="flex items-center justify-between font-bold text-slate-800 dark:text-slate-200 mb-3">
             <span class="flex items-center gap-1.5 text-xs">
                 <svg class="w-4 h-4 text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -67,13 +80,9 @@
 
         <div class="grid grid-cols-1 gap-2">
             {{-- Tenant Hospital Admin --}}
-            <button type="button" 
-                    x-on:click="
-                        $wire.set('data.email', 'admin@{{ $tenantSlug }}.com', false);
-                        $wire.set('data.password', 'password', false);
-                        let e = document.getElementById('data.email'); if(e){ e.value = 'admin@{{ $tenantSlug }}.com'; e.dispatchEvent(new Event('input', {bubbles: true})); }
-                        let p = document.getElementById('data.password'); if(p){ p.value = 'password'; p.dispatchEvent(new Event('input', {bubbles: true})); }
-                    "
+            <button type="button"
+                    data-demo-email="{{ $adminEmail }}"
+                    x-on:click="fillDemo($el.dataset.demoEmail)"
                     class="w-full text-left flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 hover:border-teal-500 dark:hover:border-teal-400 transition-all group shadow-sm hover:shadow cursor-pointer">
                 <div class="flex items-center gap-2.5">
                     <div class="h-8 w-8 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 flex items-center justify-center font-bold text-xs shrink-0 border border-teal-200 dark:border-teal-800">
@@ -84,7 +93,7 @@
                             {{ $hospital ? $hospital->name : 'Hospital' }} Administrator
                         </div>
                         <div class="text-slate-500 dark:text-slate-400 text-[11px] font-mono">
-                            admin@{{ $tenantSlug }}.com &bull; password
+                            {{ $adminEmail }} &bull; password
                         </div>
                     </div>
                 </div>
@@ -94,13 +103,9 @@
             </button>
 
             {{-- Reception / Front Desk --}}
-            <button type="button" 
-                    x-on:click="
-                        $wire.set('data.email', 'front@{{ $tenantSlug }}.com', false);
-                        $wire.set('data.password', 'password', false);
-                        let e = document.getElementById('data.email'); if(e){ e.value = 'front@{{ $tenantSlug }}.com'; e.dispatchEvent(new Event('input', {bubbles: true})); }
-                        let p = document.getElementById('data.password'); if(p){ p.value = 'password'; p.dispatchEvent(new Event('input', {bubbles: true})); }
-                    "
+            <button type="button"
+                    data-demo-email="{{ $frontEmail }}"
+                    x-on:click="fillDemo($el.dataset.demoEmail)"
                     class="w-full text-left flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 hover:border-teal-500 dark:hover:border-teal-400 transition-all group shadow-sm hover:shadow cursor-pointer">
                 <div class="flex items-center gap-2.5">
                     <div class="h-8 w-8 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 flex items-center justify-center font-bold text-xs shrink-0 border border-cyan-200 dark:border-cyan-800">
@@ -111,7 +116,7 @@
                             Receptionist / Front Desk
                         </div>
                         <div class="text-slate-500 dark:text-slate-400 text-[11px] font-mono">
-                            front@{{ $tenantSlug }}.com &bull; password
+                            {{ $frontEmail }} &bull; password
                         </div>
                     </div>
                 </div>
@@ -121,13 +126,9 @@
             </button>
 
             {{-- Super Admin --}}
-            <button type="button" 
-                    x-on:click="
-                        $wire.set('data.email', 'super@platform.com', false);
-                        $wire.set('data.password', 'password', false);
-                        let e = document.getElementById('data.email'); if(e){ e.value = 'super@platform.com'; e.dispatchEvent(new Event('input', {bubbles: true})); }
-                        let p = document.getElementById('data.password'); if(p){ p.value = 'password'; p.dispatchEvent(new Event('input', {bubbles: true})); }
-                    "
+            <button type="button"
+                    data-demo-email="super@platform.com"
+                    x-on:click="fillDemo($el.dataset.demoEmail)"
                     class="w-full text-left flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 hover:border-teal-500 dark:hover:border-teal-400 transition-all group shadow-sm hover:shadow cursor-pointer">
                 <div class="flex items-center gap-2.5">
                     <div class="h-8 w-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xs shrink-0 border border-indigo-200 dark:border-indigo-800">
@@ -148,6 +149,7 @@
             </button>
         </div>
     </div>
+    @endif
 
     {{-- Corporate Compliance Footer --}}
     <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800/80 text-center space-y-1.5 text-[11px] text-slate-400">

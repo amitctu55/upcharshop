@@ -164,6 +164,16 @@ class Login extends BaseLogin
         ];
     }
 
+    public function getTenantSlug(): string
+    {
+        return $this->getCurrentHospital()?->slug ?? 'lifeline';
+    }
+
+    public function showDemoAutofill(): bool
+    {
+        return ! app()->environment('production') || (bool) config('portals.enable_demo_autofill', false);
+    }
+
     public function getCurrentHospital(): ?Hospital
     {
         $host = request()->getHost();
