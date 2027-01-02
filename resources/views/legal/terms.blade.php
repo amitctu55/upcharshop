@@ -1,6 +1,6 @@
 @extends('layouts.legal')
 @section('title', 'Terms & Conditions — Upchar Website Shop (Bhagirathi Enterprises)')
-@section('description', 'Terms and Conditions governing use of Upchar Website Shop, powered by Bhagirathi Enterprises.')
+@section('description', 'Terms and Conditions governing Upchar Website Shop (Bhagirathi Enterprises) across healthcare, pathology, pharmacy, hotel management, and custom websites.')
 
 @section('content')
 <div class="max-w-5xl mx-auto grid lg:grid-cols-12 gap-8 items-start">
@@ -24,7 +24,7 @@
 
         <section id="acceptance" class="space-y-2">
             <h2 class="font-heading text-lg font-bold text-navy-950">1. Acceptance &amp; Scope</h2>
-            <p>By accessing or subscribing to <strong>Upchar Website Shop</strong> (operated and powered by <strong>Bhagirathi Enterprises</strong>, Ledhupur, Varanasi, Uttar Pradesh, India), you agree to these Terms &amp; Conditions on behalf of your hospital, clinic, or pharmacy.</p>
+            <p>By accessing or subscribing to <strong>Upchar Website Shop</strong> (operated and powered by <strong>Bhagirathi Enterprises</strong>, Ledhupur, Varanasi, Uttar Pradesh, India), you agree to these Terms &amp; Conditions on behalf of your hospital, clinic, pharmacy, pathology lab, hotel, or custom business portal.</p>
         </section>
 
         <section id="accounts" class="space-y-2">
@@ -38,8 +38,8 @@
         </section>
 
         <section id="acceptable-use" class="space-y-2">
-            <h2 class="font-heading text-lg font-bold text-navy-950">4. Acceptable Use &amp; Healthcare Compliance</h2>
-            <p>Clients must provide accurate Drug License numbers, pharmacist/doctor credentials, and lawful medical listings. The platform may not be used to dispense prohibited substances, send spam, or violate applicable Indian healthcare and data protection laws.</p>
+            <h2 class="font-heading text-lg font-bold text-navy-950">4. Acceptable Use &amp; Sector Compliance</h2>
+            <p>Clients must provide accurate business, Drug License, diagnostic accreditation, or hospitality registration details where applicable. The platform may not be used to dispense prohibited substances, send spam, or violate applicable Indian healthcare, hospitality, and data protection laws.</p>
         </section>
 
         <section id="ip" class="space-y-2">

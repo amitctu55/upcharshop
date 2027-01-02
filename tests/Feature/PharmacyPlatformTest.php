@@ -390,8 +390,18 @@ class PharmacyPlatformTest extends TestCase
 
     public function test_bhagirathi_legal_and_about_pages_render_cleanly(): void
     {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Upchar Website Shop')
+            ->assertSee('Bhagirathi Enterprises')
+            ->assertSee('100+ Websites Delivered')
+            ->assertSee('Pathology Labs &amp; Diagnostic Centers', false)
+            ->assertSee('Hotel Management Websites')
+            ->assertSee('Other Custom Business Websites')
+            ->assertSee('+91 6393591977');
+
         foreach ([
-            '/about' => 'Turnkey Digital Frontdesks',
+            '/about' => '100+ Websites Delivered Across Healthcare',
             '/terms-and-conditions' => 'Terms &amp; Conditions',
             '/cancellation-policy' => 'Cancellation Policy',
             '/refund-policy' => 'Refund Policy',

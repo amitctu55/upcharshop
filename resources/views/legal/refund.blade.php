@@ -1,6 +1,6 @@
 @extends('layouts.legal')
 @section('title', 'Refund Policy — Upchar Website Shop (Bhagirathi Enterprises)')
-@section('description', 'Refund Policy covering eligibility, non-refundable items, duplicate charges, and timelines for Upchar Website Shop.')
+@section('description', 'Refund Policy covering eligibility, non-refundable items, duplicate charges, and timelines for Upchar Website Shop healthcare, hospitality, and custom web services.')
 
 @section('content')
 <div class="max-w-5xl mx-auto grid lg:grid-cols-12 gap-8 items-start">
@@ -28,7 +28,7 @@
         <section id="non-refundable" class="space-y-2">
             <h2 class="font-heading text-lg font-bold text-navy-950">2. Non-Refundable Items</h2>
             <ul class="list-disc pl-5 space-y-1">
-                <li>Completed custom website setup, branding, or bulk inventory import work.</li>
+                <li>Completed custom website setup, healthcare/pathology/hotel portal branding, or bulk inventory/data import work.</li>
                 <li>Third-party domain name registrations, SSL fees, or SMS/API usage credits.</li>
                 <li>Past or partially used monthly/annual SaaS billing cycles.</li>
             </ul>

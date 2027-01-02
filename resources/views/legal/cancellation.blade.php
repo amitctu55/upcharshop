@@ -1,6 +1,6 @@
 @extends('layouts.legal')
 @section('title', 'Cancellation Policy — Upchar Website Shop (Bhagirathi Enterprises)')
-@section('description', 'Cancellation Policy for Upchar Website Shop subscriptions and onboarding, powered by Bhagirathi Enterprises.')
+@section('description', 'Cancellation Policy for Upchar Website Shop healthcare, pathology, pharmacy, hotel management, and custom website subscriptions, powered by Bhagirathi Enterprises.')
 
 @section('content')
 <div class="max-w-5xl mx-auto grid lg:grid-cols-12 gap-8 items-start">
@@ -36,7 +36,7 @@
 
         <section id="how-to-cancel" class="space-y-2">
             <h2 class="font-heading text-lg font-bold text-navy-950">4. How to Submit a Cancellation Request</h2>
-            <p>Call or WhatsApp our support desk at <a href="tel:+916393591977" class="text-brand-600 font-bold">+91 6393591977</a> with your registered hospital/pharmacy name, subdomain/domain, and booking reference. Written confirmation will be provided by <strong>Bhagirathi Enterprises</strong> (Ledhupur, Varanasi, UP, India).</p>
+            <p>Call or WhatsApp our support desk at <a href="tel:+916393591977" class="text-brand-600 font-bold">+91 6393591977</a> with your registered business/hospital/pharmacy/hotel name, subdomain/domain, and booking reference. Written confirmation will be provided by <strong>Bhagirathi Enterprises</strong> (Ledhupur, Varanasi, UP, India).</p>
         </section>
     </article>
 </div>

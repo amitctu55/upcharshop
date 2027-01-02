@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Your Pharmacy With Us &bull; Upchar.shop (Workboat Media Private Limited)</title>
+    <title>Upchar Website Shop &bull; Pharmacy, Healthcare, Pathology, Hotel &amp; Custom Websites | Bhagirathi Enterprises</title>
+    <meta name="description" content="Upchar Website Shop, powered by Bhagirathi Enterprises in Ledhupur, Varanasi — 100+ websites delivered across Pharmacies, Hospitals, Pathology Labs, Healthcare Services, Hotel Management, and Custom Business Portals.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -417,7 +418,7 @@
     <footer class="bg-slate-950 text-slate-400 py-10 px-4 sm:px-8 text-xs">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-                <strong class="text-white">Upchar Website Shop</strong> &mdash; Powered by <strong class="text-slate-200">Bhagirathi Enterprises</strong> &bull; Ledhupur, Varanasi, UP, India
+                <strong class="text-white">Upchar Website Shop</strong> &mdash; Powered by <strong class="text-slate-200">Bhagirathi Enterprises</strong> &bull; 100+ Websites Delivered (Healthcare, Pathology, Pharmacy, Hotel &amp; Custom Portals) &bull; Ledhupur, Varanasi, UP, India
             </div>
             <div class="flex flex-wrap items-center gap-4">
                 <a href="{{ url('/about') }}" class="hover:text-white transition">About Us</a>

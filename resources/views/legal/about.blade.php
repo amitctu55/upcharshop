@@ -1,6 +1,6 @@
 @extends('layouts.legal')
 @section('title', 'About Us — Upchar Website Shop (Bhagirathi Enterprises)')
-@section('description', 'Learn about Upchar Website Shop, powered by Bhagirathi Enterprises in Ledhupur, Varanasi — delivering turnkey hospital and pharmacy websites in 48 hours.')
+@section('description', 'Learn about Upchar Website Shop, powered by Bhagirathi Enterprises in Ledhupur, Varanasi — 100+ websites delivered across Hospitals, Pharmacies, Pathology Labs, Healthcare Services, Hotel Management, and Custom Business Portals.')
 
 @section('content')
 <div class="max-w-5xl mx-auto space-y-8">
@@ -9,27 +9,39 @@
             <span class="px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold border border-brand-200">About Upchar Website Shop</span>
             <span class="text-xs text-slate-400">Last Updated: January 2, 2027</span>
         </div>
-        <h1 class="font-heading text-3xl sm:text-4xl font-extrabold text-navy-950">Turnkey Digital Frontdesks for Hospitals &amp; Pharmacies</h1>
+        <h1 class="font-heading text-3xl sm:text-4xl font-extrabold text-navy-950">100+ Websites Delivered Across Healthcare, Hospitality &amp; Custom Businesses</h1>
         <p class="text-base text-slate-600 leading-relaxed">
-            <strong>Upchar Website Shop</strong>, powered by <strong>Bhagirathi Enterprises</strong>, builds and manages ready-to-launch websites and operations portals for hospitals, specialty clinics, and retail pharmacies across India.
+            <strong>Upchar Website Shop</strong>, powered by <strong>Bhagirathi Enterprises</strong>, has delivered <strong>100+ live websites</strong> and management portals for hospitals, pharmacies, pathology labs, specialty healthcare providers, hotels, and custom businesses across India.
         </p>
         <p class="text-sm text-slate-600 leading-relaxed">
-            Instead of waiting months for custom agency builds, healthcare providers pick a verified template, connect their doctor OPD rosters or medicine stock &amp; QR label catalogs, and go live on a custom domain or subdomain within 48 hours—backed by role-based staff portals and dedicated onboarding support.
+            Instead of waiting months for slow agency builds, our clients pick a proven template or custom architecture, connect their doctor OPD rosters, medicine &amp; QR catalogs, pathology test menus, or room booking workflows, and go live on a custom domain or subdomain within 48 hours—backed by role-based staff portals and dedicated onboarding support.
         </p>
     </div>
 
-    <div class="grid md:grid-cols-3 gap-6">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
-            <h2 class="font-heading font-bold text-lg text-navy-950">Hospital &amp; Clinic Portals</h2>
+            <h2 class="font-heading font-bold text-lg text-navy-950">Hospitals &amp; Clinics</h2>
             <p class="text-xs text-slate-600 leading-relaxed">Specialty-ready hospital websites with doctor OPD schedules, double-booking prevention, automated token queues, 24&times;7 emergency triggers, and 5-role RBAC.</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
-            <h2 class="font-heading font-bold text-lg text-navy-950">Pharmacy &amp; QR Inventory</h2>
+            <h2 class="font-heading font-bold text-lg text-navy-950">Pharmacies &amp; Medical Stores</h2>
             <p class="text-xs text-slate-600 leading-relaxed">Searchable medicine stock, batch/expiry tracking, supplier purchase entry, bulk CSV/XLSX import, printable A4 QR label sheets, and Sales Reports.</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
-            <h2 class="font-heading font-bold text-lg text-navy-950">Dedicated Onboarding</h2>
-            <p class="text-xs text-slate-600 leading-relaxed">Direct phone and WhatsApp onboarding assistance from our Varanasi operations team to configure domains, SSL, branding, and initial data.</p>
+            <h2 class="font-heading font-bold text-lg text-navy-950">Pathology Labs &amp; Diagnostics</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">Searchable diagnostic test menus, preventive health checkup packages, home sample collection booking, and direct WhatsApp report inquiries.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
+            <h2 class="font-heading font-bold text-lg text-navy-950">All Other Healthcare Services</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">Tailored portals for nursing homes, dental clinics, eye care centers, orthopaedic, trauma, physiotherapy, and specialty medical practices.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
+            <h2 class="font-heading font-bold text-lg text-navy-950">Hotel Management Websites</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">Room showcases, live availability &amp; room booking workflows, tariff plans, photo galleries, and hospitality operations management portals.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
+            <h2 class="font-heading font-bold text-lg text-navy-950">Other Custom Business Websites</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">Bespoke web portals, B2B storefronts, and custom management systems configured with dedicated onboarding support from Ledhupur, Varanasi.</p>
         </div>
     </div>
 

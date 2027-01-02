@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Upchar Website Shop — Powered by Bhagirathi Enterprises')</title>
-    <meta name="description" content="@yield('description', 'Upchar Website Shop, powered by Bhagirathi Enterprises — turnkey hospital and pharmacy websites in 48 hours.')">
+    <meta name="description" content="@yield('description', 'Upchar Website Shop, powered by Bhagirathi Enterprises — 100+ websites delivered across Hospitals, Pharmacies, Pathology Labs, Healthcare Services, Hotel Management, and Custom Business Portals.')">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -30,6 +30,7 @@
         "@@context": "https://schema.org",
         "@@type": "Organization",
         "name": "Upchar Website Shop",
+        "description": "100+ websites delivered across Hospitals, Pharmacies, Pathology Labs, Healthcare Services, Hotel Management, and Custom Business Portals.",
         "parentOrganization": { "@@type": "Organization", "name": "Bhagirathi Enterprises" },
         "telephone": "+91-6393591977",
         "address": {
@@ -84,6 +85,7 @@
             <div class="space-y-2">
                 <div class="font-heading font-bold text-white text-sm">Upchar Website Shop</div>
                 <p>Powered by <strong class="text-slate-200">Bhagirathi Enterprises</strong></p>
+                <p class="text-slate-400 leading-relaxed">100+ websites delivered for Hospitals, Pharmacies, Pathology Labs, Healthcare Services, Hotel Management &amp; Custom Businesses.</p>
                 <p>Ledhupur, Varanasi, Uttar Pradesh, India</p>
                 <p>Phone: <a href="tel:+916393591977" class="text-teal-400 font-semibold hover:underline">+91 6393591977</a></p>
             </div>

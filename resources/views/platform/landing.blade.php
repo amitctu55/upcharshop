@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upchar.shop &bull; Complete Hospital Website Solutions &amp; Digital Frontdesk</title>
+    <title>Upchar Website Shop &bull; Healthcare, Pathology, Pharmacy, Hotel &amp; Custom Websites | Bhagirathi Enterprises</title>
+    <meta name="description" content="Upchar Website Shop, powered by Bhagirathi Enterprises in Ledhupur, Varanasi — 100+ websites delivered across Hospitals, Pharmacies, Pathology Labs, Healthcare Services, Hotel Management, and Custom Business Portals.">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,15 +87,15 @@
             <div class="flex items-center gap-3">
                 <span class="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
                     <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    upchar.shop &bull; Hospital Website Store
+                    Upchar Website Shop &bull; Powered by Bhagirathi Enterprises
                 </span>
                 <span class="text-slate-600 hidden sm:inline">&bull;</span>
-                <span class="hidden sm:inline">Launch within 48 Hours &bull; Fully Managed Hosting Included</span>
+                <span class="hidden sm:inline">100+ Websites Delivered &bull; Launch within 48 Hours</span>
             </div>
             <div class="flex items-center gap-4">
-                <a href="tel:+917607777883" class="hover:text-white transition flex items-center gap-1 font-medium">
-                    <span>Direct Onboarding Line:</span>
-                    <strong class="text-white">+91 7607777883</strong>
+                <a href="tel:+916393591977" class="hover:text-white transition flex items-center gap-1 font-medium">
+                    <span>Call / WhatsApp:</span>
+                    <strong class="text-white">+91 6393591977</strong>
                 </a>
                 <span>&bull;</span>
                 <a href="{{ url('/demo') }}" class="text-amber-400 hover:text-amber-300 font-semibold transition">
@@ -120,10 +121,10 @@
                     <div class="font-heading font-extrabold text-xl text-navy-950 tracking-tight flex items-center gap-2">
                         <span>upchar<span class="text-brand-600">.shop</span></span>
                         <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">
-                            Hospital Store
+                            100+ Live Sites
                         </span>
                     </div>
-                    <div class="text-[11px] text-slate-500 font-medium">Pre-Built Healthcare Websites &bull; Workboat Media</div>
+                    <div class="text-[11px] text-slate-500 font-medium">Upchar Website Shop &bull; Powered by Bhagirathi Enterprises</div>
                 </div>
             </a>
 
@@ -175,15 +176,15 @@
                     <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-xs font-bold text-brand-800 shadow-sm">
                             <span class="flex h-2 w-2 rounded-full bg-brand-600"></span>
-                            <span>Complete Hospital + Pharmacy Software Suite &bull; Upchar.shop</span>
+                            <span>100+ Websites Delivered &amp; Live &bull; Powered by Bhagirathi Enterprises</span>
                         </div>
 
                         <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold text-navy-950 tracking-tight leading-[1.12]">
-                            Launch Your Hospital's <span class="bg-gradient-to-r from-brand-600 to-teal-500 bg-clip-text text-transparent">Digital Frontdesk</span> &amp; Pharmacy in 48 Hours
+                            Turnkey Websites for <span class="bg-gradient-to-r from-brand-600 to-teal-500 bg-clip-text text-transparent">Healthcare, Pathology, Pharmacy</span> &amp; Custom Businesses
                         </h1>
 
                         <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                            Stop losing patients to outdated, static websites. Choose a specialized medical or pharmacy design, connect your doctors' OPD schedules or medicine stock &amp; QR labels, and launch an enterprise portal without hiring an agency.
+                            Over <strong>100+ websites delivered and live</strong> till now. <strong>Upchar Website Shop</strong> builds and launches turnkey portals for Hospitals &amp; Clinics, Pharmacies, Pathology Labs, All Healthcare Services, Hotel Management, and Custom Business Websites in 48 hours.
                         </p>
 
                         {{-- Action Buttons --}}
@@ -307,7 +308,7 @@
                         <div class="absolute -bottom-6 -left-6 bg-navy-900 text-white p-3.5 rounded-2xl shadow-xl border border-navy-800 max-w-[220px] hidden sm:block">
                             <div class="flex items-center gap-2 mb-1">
                                 <span class="text-amber-400 text-xs">★★★★★</span>
-                                <span class="text-[10px] text-slate-400 font-bold">100+ Live Hospitals</span>
+                                <span class="text-[10px] text-slate-400 font-bold">100+ Websites Delivered</span>
                             </div>
                             <div class="text-[11px] font-semibold text-slate-200 leading-tight">
                                 "Our frontdesk inquiries doubled within the first week of launch."
@@ -315,6 +316,55 @@
                         </div>
                     </div>
 
+                </div>
+            </div>
+        </section>
+
+        {{-- 1B. Website Categories & Services Delivered --}}
+        <section id="services" class="py-16 bg-slate-50 border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                    <div class="space-y-2 max-w-2xl">
+                        <span class="text-brand-600 font-bold text-xs uppercase tracking-wider">100+ Websites Delivered &amp; Live</span>
+                        <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-navy-950">Complete Website Solutions Across Industries</h2>
+                        <p class="text-slate-600 text-sm sm:text-base">Powered by <strong>Bhagirathi Enterprises</strong> (Ledhupur, Varanasi), we deliver tailored websites and management portals for medical, hospitality, and custom business needs.</p>
+                    </div>
+                    <a href="tel:+916393591977" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold shrink-0 transition">
+                        <span>Discuss Custom Website: +91 6393591977</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-brand-400 transition space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-brand-600">Healthcare Core</div>
+                        <h3 class="font-heading font-bold text-lg text-navy-950">Hospitals &amp; Clinics</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">OPD appointment booking, automated token queues, doctor rosters, department showcases, and 5-role staff RBAC portals.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-brand-400 transition space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-teal-600">Retail &amp; Wholesale</div>
+                        <h3 class="font-heading font-bold text-lg text-navy-950">Pharmacies &amp; Medical Stores</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Live medicine catalog, batch &amp; expiry tracking, supplier purchases, printable QR labels, bulk CSV/XLSX upload, and Sales Reports.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-brand-400 transition space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Diagnostics</div>
+                        <h3 class="font-heading font-bold text-lg text-navy-950">Pathology Labs &amp; Diagnostic Centers</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Searchable test menus, preventive health checkup packages, home sample collection requests, and WhatsApp report booking.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-brand-400 transition space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-600">Specialty Care</div>
+                        <h3 class="font-heading font-bold text-lg text-navy-950">All Other Healthcare Services</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Dedicated websites for nursing homes, dental clinics, eye &amp; vision centers, orthopaedic, trauma, physiotherapy, and specialty care.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-brand-400 transition space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-600">Hospitality</div>
+                        <h3 class="font-heading font-bold text-lg text-navy-950">Hotel Management Websites</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Room showcases, live availability &amp; direct room booking, tariff plans, gallery, and hospitality operations management portals.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-brand-400 transition space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Tailored Software</div>
+                        <h3 class="font-heading font-bold text-lg text-navy-950">Other Custom Business Websites</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Bespoke company websites, B2B catalogs, admin dashboards, and custom management systems built to your exact workflow.</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -597,20 +647,20 @@
         <section id="social-proof" class="py-16 sm:py-20 bg-slate-900 text-white relative overflow-hidden">
             <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
                 <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
-                    <span class="text-brand-400 font-bold text-xs uppercase tracking-wider">Proven at Scale</span>
+                    <span class="text-brand-400 font-bold text-xs uppercase tracking-wider">Proven Track Record</span>
                     <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-white">
-                        Trusted by 100+ Medical Institutions
+                        100+ Websites Delivered &amp; Live
                     </h2>
                     <p class="text-slate-400 text-sm">
-                        From tertiary multispecialty facilities in Lanka to specialized emergency and eye clinics across Varanasi.
+                        Trusted across hospitals, pharmacies, pathology labs, specialty healthcare centers, hotels, and custom businesses powered by Bhagirathi Enterprises.
                     </p>
                 </div>
 
                 {{-- Metric Counters --}}
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center mb-12">
                     <div class="p-5 rounded-2xl bg-slate-800/80 border border-slate-700">
-                        <div class="font-heading font-extrabold text-3xl sm:text-4xl text-teal-400">102</div>
-                        <div class="text-xs text-slate-400 font-semibold uppercase tracking-wider mt-1">Live Hospital Tenants</div>
+                        <div class="font-heading font-extrabold text-3xl sm:text-4xl text-teal-400">100+</div>
+                        <div class="text-xs text-slate-400 font-semibold uppercase tracking-wider mt-1">Websites Delivered</div>
                     </div>
                     <div class="p-5 rounded-2xl bg-slate-800/80 border border-slate-700">
                         <div class="font-heading font-extrabold text-3xl sm:text-4xl text-blue-400">250K+</div>
@@ -690,19 +740,18 @@
         <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
             <div class="space-y-3">
                 <div class="flex items-center gap-2 font-heading font-extrabold text-white text-base">
-                    <span>🏥</span> Upchar Health Network
+                    <span>🏥</span> Upchar Website Shop
                 </div>
                 <p class="text-slate-400 text-xs leading-relaxed">
-                    Turnkey digital frontdesk and website solutions designed specifically for Indian hospitals, surgical centers, and clinics.
+                    100+ websites delivered across Hospitals, Pharmacies, Pathology Labs, Healthcare Services, Hotel Management, and Custom Business Portals — powered by Bhagirathi Enterprises.
                 </p>
                 <div class="text-[11px] text-slate-400 space-y-1 pt-2 border-t border-navy-900">
-                    <p class="font-bold text-slate-200">Workboat Media Private Limited</p>
+                    <p class="font-bold text-slate-200">Bhagirathi Enterprises &bull; Workboat Media Pvt. Ltd.</p>
                     <p>CIN: <span class="font-mono text-slate-300">U80302UP2019PTC120912</span></p>
-                    <p>Registration No: <span class="text-slate-300">120912</span> &bull; Status: <span class="text-emerald-400 font-semibold">Active</span></p>
-                    <p class="text-slate-500">Incorporated: September 5, 2019</p>
                     <p class="text-slate-400 leading-snug pt-1">
-                        📍 100, Ledhupur, Ashapur, Varanasi, Uttar Pradesh, India - 221007
+                        📍 Ledhupur, Varanasi, Uttar Pradesh, India (221007)
                     </p>
+                    <p>Phone: <a href="tel:+916393591977" class="text-teal-400 font-semibold hover:underline">+91 6393591977</a></p>
                 </div>
             </div>
 
