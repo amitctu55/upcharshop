@@ -713,6 +713,10 @@
                     <li><a href="#how-it-works" class="hover:text-white transition">3-Step Process</a></li>
                     <li><a href="#features" class="hover:text-white transition">Platform Features</a></li>
                     <li><a href="#social-proof" class="hover:text-white transition">Active Hospitals</a></li>
+                    <li><a href="{{ url('/about') }}" class="hover:text-white transition">About Us</a></li>
+                    <li><a href="{{ url('/terms-and-conditions') }}" class="hover:text-white transition">Terms &amp; Conditions</a></li>
+                    <li><a href="{{ url('/cancellation-policy') }}" class="hover:text-white transition">Cancellation Policy</a></li>
+                    <li><a href="{{ url('/refund-policy') }}" class="hover:text-white transition">Refund Policy</a></li>
                 </ul>
             </div>
 
@@ -738,13 +742,21 @@
         </div>
 
         <div class="max-w-7xl mx-auto pt-6 border-t border-navy-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
-            <div>&copy; {{ date('Y') }} Workboat Media Private Limited. All rights reserved. <span class="text-slate-200 font-semibold">upchar.shop</span> &bull; Upchar Health Network &trade;.</div>
-            <div class="flex items-center gap-4">
+            <div>&copy; {{ date('Y') }} Upchar Website Shop &bull; Powered by <strong class="text-slate-200">Bhagirathi Enterprises</strong> &amp; Workboat Media Private Limited &bull; Ledhupur, Varanasi, UP, India</div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="tel:+916393591977" class="text-teal-400 hover:text-white font-semibold">+91 6393591977</a>
+                <span>&bull;</span>
+                <a href="{{ url('/about') }}" class="text-slate-300 hover:text-white">About</a>
+                <span>&bull;</span>
+                <a href="{{ url('/terms-and-conditions') }}" class="text-slate-300 hover:text-white">Terms</a>
+                <span>&bull;</span>
+                <a href="{{ url('/cancellation-policy') }}" class="text-slate-300 hover:text-white">Cancellation</a>
+                <span>&bull;</span>
+                <a href="{{ url('/refund-policy') }}" class="text-slate-300 hover:text-white">Refund</a>
+                <span>&bull;</span>
                 <a href="{{ url('/admin/login') }}" class="text-slate-300 hover:text-white">Admin Login</a>
                 <span>&bull;</span>
                 <span>CIN: U80302UP2019PTC120912</span>
-                <span>&bull;</span>
-                <span>Varanasi, UP</span>
             </div>
         </div>
     </footer>

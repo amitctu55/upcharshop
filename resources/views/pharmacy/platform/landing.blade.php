@@ -417,16 +417,20 @@
     <footer class="bg-slate-950 text-slate-400 py-10 px-4 sm:px-8 text-xs">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-                <strong class="text-white">Upchar.shop</strong> &mdash; Live Your Pharmacy With Us &bull; A Product of <strong class="text-slate-200">Workboat Media Private Limited</strong>
+                <strong class="text-white">Upchar Website Shop</strong> &mdash; Powered by <strong class="text-slate-200">Bhagirathi Enterprises</strong> &bull; Ledhupur, Varanasi, UP, India
             </div>
-            <div class="flex items-center gap-4">
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="{{ url('/about') }}" class="hover:text-white transition">About Us</a>
+                <span>&bull;</span>
+                <a href="{{ url('/terms-and-conditions') }}" class="hover:text-white transition">Terms</a>
+                <span>&bull;</span>
+                <a href="{{ url('/cancellation-policy') }}" class="hover:text-white transition">Cancellation</a>
+                <span>&bull;</span>
+                <a href="{{ url('/refund-policy') }}" class="hover:text-white transition">Refund</a>
+                <span>&bull;</span>
                 <a href="{{ url('/demo') }}" class="hover:text-white transition">1-Click Demo Login</a>
                 <span>&bull;</span>
-                <a href="{{ url('/pharmacy-admin/login') }}" class="hover:text-white transition">Admin &amp; Staff Portal</a>
-                <span>&bull;</span>
-                <a href="mailto:workboatmedia@gmail.com" class="hover:text-white transition">workboatmedia@gmail.com</a>
-                <span>&bull;</span>
-                <a href="tel:+917607777883" class="hover:text-white transition">+91 7607777883</a>
+                <a href="tel:+916393591977" class="hover:text-white transition">+91 6393591977</a>
             </div>
         </div>
     </footer>

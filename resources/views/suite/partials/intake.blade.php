@@ -49,7 +49,13 @@
 
 <footer style="border-top:1px solid var(--border-subtle); padding-block:var(--space-4); font-size:var(--text-xs); color:var(--text-muted);">
     <div class="container-8pt" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-2);">
-        <span>&copy; {{ date('Y') }} Workboat Media Private Limited &bull; CIN: U80302UP2019PTC120912</span>
-        <span>100, Ledhupur, Ashapur, Varanasi, UP - 221007</span>
+        <span>&copy; {{ date('Y') }} Upchar Website Shop &bull; Powered by Bhagirathi Enterprises &bull; Ledhupur, Varanasi, UP, India</span>
+        <span style="display:flex; flex-wrap:wrap; gap:var(--space-2);">
+            <a href="{{ url('/about') }}" style="color:inherit;">About</a>
+            <a href="{{ url('/terms-and-conditions') }}" style="color:inherit;">Terms</a>
+            <a href="{{ url('/cancellation-policy') }}" style="color:inherit;">Cancellation</a>
+            <a href="{{ url('/refund-policy') }}" style="color:inherit;">Refund</a>
+            <a href="tel:+916393591977" style="color:var(--brand-primary); font-weight:700;">+91 6393591977</a>
+        </span>
     </div>
 </footer>

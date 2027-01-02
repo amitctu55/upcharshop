@@ -387,4 +387,22 @@ class PharmacyPlatformTest extends TestCase
             'subject' => 'Dolo 650mg',
         ]);
     }
+
+    public function test_bhagirathi_legal_and_about_pages_render_cleanly(): void
+    {
+        foreach ([
+            '/about' => 'Turnkey Digital Frontdesks',
+            '/terms-and-conditions' => 'Terms &amp; Conditions',
+            '/cancellation-policy' => 'Cancellation Policy',
+            '/refund-policy' => 'Refund Policy',
+        ] as $path => $heading) {
+            $this->get($path)
+                ->assertOk()
+                ->assertSee($heading, false)
+                ->assertSee('Upchar Website Shop')
+                ->assertSee('Bhagirathi Enterprises')
+                ->assertSee('Ledhupur, Varanasi, Uttar Pradesh, India')
+                ->assertSee('+91 6393591977');
+        }
+    }
 }
