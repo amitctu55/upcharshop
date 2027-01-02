@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Upchar Website Shop &bull; Pharmacy, Healthcare, Pathology, Hotel &amp; Custom Websites | Bhagirathi Enterprises</title>
     <meta name="description" content="Upchar Website Shop, powered by Bhagirathi Enterprises in Ledhupur, Varanasi — 100+ websites delivered across Pharmacies, Hospitals, Pathology Labs, Healthcare Services, Hotel Management, and Custom Business Portals.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -437,20 +438,38 @@
     </footer>
 
     {{-- Onboarding / Book Slot Modal --}}
-    <div x-show="bookingOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-        <div @click.outside="bookingOpen = false" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-4">
+    <div x-show="bookingOpen"
+         @keydown.escape.window="closeBooking()"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div @click.outside="closeBooking()" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="font-heading text-xl font-extrabold text-slate-900">Book Your 48-Hour Pharmacy Launch</h3>
+                    <h3 class="font-heading text-xl font-extrabold text-slate-900">Book Your 24-Hour Pharmacy Launch</h3>
                     <p class="text-xs text-slate-500 mt-0.5">Selected Theme: <strong x-text="themes[selectedTheme]?.name"></strong></p>
                 </div>
-                <button @click="bookingOpen = false" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+                <button type="button" @click="closeBooking()" aria-label="Close modal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2 py-1">&times;</button>
             </div>
 
+            <template x-if="bookingError">
+                <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold" x-text="bookingError"></div>
+            </template>
+
             <template x-if="bookingSuccess">
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm space-y-1">
-                    <div class="font-bold">Launch Slot Reserved! Ref: <span x-text="bookingRef"></span></div>
-                    <p class="text-xs" x-text="bookingMessage"></p>
+                <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm space-y-3">
+                    <div class="font-extrabold text-base">Launch Slot Reserved! Ref: <span class="font-mono" x-text="bookingRef"></span></div>
+                    <p class="text-xs text-emerald-800" x-text="bookingMessage"></p>
+                    <div class="bg-white rounded-xl border border-emerald-200 p-3 text-xs space-y-1.5">
+                        <div><span class="font-bold text-slate-700">Drive Path:</span> <code class="font-mono text-emerald-700" x-text="bookingDrive.drive_path"></code></div>
+                        <div>
+                            <span class="font-bold text-slate-700">Public Drive URL:</span>
+                            <a :href="bookingDrive.public_url" target="_blank" rel="noopener noreferrer" class="font-mono text-teal-700 underline break-all" x-text="bookingDrive.public_url"></a>
+                        </div>
+                        <div>
+                            <span class="font-bold text-slate-700">Admin Login:</span>
+                            <a :href="bookingDrive.admin_login_url" class="font-mono text-indigo-700 underline break-all" x-text="bookingDrive.admin_login_url"></a>
+                        </div>
+                    </div>
+                    <button type="button" @click="closeBooking()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Done</button>
                 </div>
             </template>
 
@@ -458,40 +477,53 @@
                 <div class="grid sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Pharmacy Name *</label>
-                        <input type="text" x-model="form.pharmacy_name" required placeholder="e.g. MedPlus Care" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        <input type="text" name="pharmacy_name" x-model="form.pharmacy_name" required placeholder="e.g. MedPlus Care" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
-                        <input type="text" x-model="form.contact_name" required placeholder="e.g. Rajesh Verma" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        <input type="text" name="owner_name" x-model="form.owner_name" required placeholder="e.g. Rahul" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
                     </div>
                 </div>
                 <div class="grid sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Phone / WhatsApp *</label>
-                        <input type="text" x-model="form.phone" required placeholder="+91 98XXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        <input type="text" name="phone" x-model="form.phone" required placeholder="+91 98XXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">City</label>
-                        <input type="text" x-model="form.city" placeholder="Lucknow" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        <input type="text" name="city" x-model="form.city" placeholder="Varanasi" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
                     </div>
                 </div>
                 <div class="grid sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
-                        <input type="email" x-model="form.email" placeholder="owner@pharmacy.in" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        <input type="email" name="email" x-model="form.email" placeholder="owner@pharmacy.in" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Preferred Subdomain</label>
-                        <input type="text" x-model="form.subdomain" placeholder="yourstore.upchar.shop" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Drive Slug / Folder</label>
+                        <input type="text" name="drive_slug" x-model="form.drive_slug"
+                               @input="form.drive_slug = form.drive_slug.toLowerCase().replace(/[^a-z0-9-]/g, '')"
+                               pattern="^[a-z0-9-]{3,40}$"
+                               placeholder="testing2"
+                               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
+                        <p class="text-[11px] text-slate-500 mt-1 font-mono truncate">
+                            /drives/pharmacy/<span x-text="form.drive_slug || 'your-store'"></span>/
+                        </p>
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Notes</label>
-                    <textarea x-model="form.notes" rows="2" placeholder="Number of SKUs, custom domain, or special requirements" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+                    <textarea name="notes" x-model="form.notes" rows="2" placeholder="Number of SKUs, custom requirements" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
                 </div>
-                <button type="submit" :disabled="submitting" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition">
+                <button type="submit" :disabled="submitting" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-bold text-sm transition flex items-center justify-center gap-2">
                     <span x-show="!submitting">Reserve Launch Slot &rarr;</span>
-                    <span x-show="submitting">Submitting...</span>
+                    <span x-show="submitting" class="inline-flex items-center gap-2">
+                        <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                        Provisioning Drive...
+                    </span>
                 </button>
             </form>
         </div>
@@ -513,10 +545,12 @@
                 headerStyle: themes['retail-chemist-pro'].header_style,
                 bookingOpen: false,
                 bookingSuccess: false,
+                bookingError: '',
                 bookingRef: '',
                 bookingMessage: '',
+                bookingDrive: { drive_path: '', public_url: '', admin_login_url: '' },
                 submitting: false,
-                form: { pharmacy_name: '', contact_name: '', phone: '', email: '', city: '', subdomain: '', notes: '' },
+                form: { pharmacy_name: '', owner_name: '', phone: '', email: '', city: '', drive_slug: '', notes: '' },
                 selectTheme(key) {
                     this.selectedTheme = key;
                     const t = this.themes[key];
@@ -544,27 +578,67 @@
                 },
                 openBooking() {
                     this.bookingSuccess = false;
+                    this.bookingError = '';
                     this.bookingOpen = true;
                 },
+                closeBooking() {
+                    this.bookingOpen = false;
+                },
                 async submitBooking() {
+                    this.bookingError = '';
+                    const slug = (this.form.drive_slug || '').trim().toLowerCase();
+                    if (slug && !/^[a-z0-9-]{3,40}$/.test(slug)) {
+                        this.bookingError = 'Drive slug must be 3-40 lowercase letters, numbers, or hyphens only (no dots or spaces).';
+                        return;
+                    }
+
                     this.submitting = true;
                     try {
-                        const res = await fetch('/pharmacy/book-design', {
+                        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+                        const res = await fetch('{{ url('/pharmacy/book-design') }}', {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrf,
+                            },
                             body: JSON.stringify({
                                 ...this.form,
+                                drive_slug: slug || null,
+                                theme_key: this.selectedTheme,
                                 template_name: this.themes[this.selectedTheme]?.name || this.selectedTheme,
                                 primary_color: this.primaryColor,
                                 bg_color: this.bgColor,
                             }),
                         });
-                        const data = await res.json();
+
+                        const rawText = await res.text();
+                        let data = {};
+                        try {
+                            data = JSON.parse(rawText);
+                        } catch {
+                            throw new Error(`Unexpected server response (${res.status}). Please refresh and try again.`);
+                        }
+
+                        if (!res.ok) {
+                            const firstFieldErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                            throw new Error(firstFieldErr || data?.message || `Booking failed (${res.status}).`);
+                        }
+
                         if (data.success) {
                             this.bookingSuccess = true;
                             this.bookingRef = data.reference;
                             this.bookingMessage = data.message;
+                            this.bookingDrive = {
+                                drive_path: data.drive_path || '',
+                                public_url: data.public_url || '',
+                                admin_login_url: data.admin_login_url || '',
+                            };
+                        } else {
+                            throw new Error(data.message || 'Unable to complete booking.');
                         }
+                    } catch (err) {
+                        this.bookingError = err?.message || 'Network error while submitting booking.';
                     } finally {
                         this.submitting = false;
                     }

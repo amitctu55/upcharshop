@@ -67,27 +67,68 @@ Route::get('/', function (Request $request) {
     return view('platform.landing', compact('hospitals', 'pharmacyTenants'));
 })->name('site.home');
 
-Route::post('/platform/book-design', function (\Illuminate\Http\Request $request) {
+Route::post('/platform/book-design', function (\Illuminate\Http\Request $request, \App\Services\DriveProvisioningService $driveService) {
+    $rawSlug = $request->input('drive_slug', $request->input('subdomain'));
+    if (is_string($rawSlug)) {
+        $request->merge(['drive_slug' => strtolower(trim($rawSlug))]);
+    }
+
     $data = $request->validate([
-        'template_name' => 'required|string',
-        'hospital_name' => 'required|string',
-        'contact_name'  => 'required|string',
-        'phone'         => 'required|string',
-        'email'         => 'nullable|email',
-        'city'          => 'nullable|string',
-        'subdomain'     => 'nullable|string',
-        'notes'         => 'nullable|string',
+        'template_name' => 'required|string|max:100',
+        'hospital_name' => 'required|string|max:150',
+        'contact_name'  => 'required|string|max:120',
+        'phone'         => 'required|string|max:30',
+        'email'         => 'nullable|email|max:150',
+        'city'          => 'nullable|string|max:100',
+        'drive_slug'    => ['nullable', 'string', 'regex:/^[a-z0-9-]{3,40}$/'],
+        'notes'         => 'nullable|string|max:1000',
+    ], [
+        'drive_slug.regex' => 'Drive slug must be 3-40 lowercase letters, numbers, or hyphens only (no dots or spaces).',
     ]);
 
-    \App\Models\ActivityLog::track('b2b.template_booked', null, $data);
-    $ref = 'UPCHAR-' . strtoupper(substr(md5(uniqid()), 0, 6));
+    $requestedSlug = ! empty($data['drive_slug']) ? $data['drive_slug'] : null;
+    if ($requestedSlug !== null && $driveService->slugExists('hospital', $requestedSlug)) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'drive_slug' => ["The drive slug '{$requestedSlug}' is already in use. Please choose another folder slug."],
+        ]);
+    }
+
+    $driveSlug = $driveService->resolveUniqueSlug($requestedSlug, $data['hospital_name'], 'hospital');
+    $ref = 'UPCHAR-' . strtoupper(substr(md5(uniqid((string) mt_rand(), true)), 0, 6));
+
+    $hospital = Hospital::create([
+        'name'       => $data['hospital_name'],
+        'slug'       => $driveSlug,
+        'vertical'   => 'hospital',
+        'drive_slug' => $driveSlug,
+        'phone'      => $data['phone'],
+        'email'      => $data['email'] ?? null,
+        'city'       => $data['city'] ?? null,
+        'status'     => 'active',
+    ]);
+
+    $driveInfo = $driveService->provisionHospital($hospital, [
+        'theme_key' => \Illuminate\Support\Str::slug($data['template_name']),
+    ]);
+    $hospital->update(['drive_path' => $driveInfo['drive_path']]);
+
+    \App\Models\ActivityLog::track('b2b.template_booked', $hospital, array_merge($data, [
+        'reference'  => $ref,
+        'drive_slug' => $driveSlug,
+        'drive_path' => $driveInfo['drive_path'],
+    ]));
 
     return response()->json([
-        'success'   => true,
-        'reference' => $ref,
-        'message'   => 'Success! Our onboarding team will reach out shortly to customize and launch your portal.',
+        'success'         => true,
+        'reference'       => $ref,
+        'hospital_id'     => $hospital->id,
+        'drive_slug'      => $driveSlug,
+        'drive_path'      => $driveInfo['drive_path'],
+        'public_url'      => $driveInfo['public_url'],
+        'admin_login_url' => $driveInfo['admin_login_url'],
+        'message'         => 'Success! Your isolated hospital drive has been provisioned and our onboarding team will reach out shortly.',
     ]);
-});
+})->name('platform.book-design');
 
 Route::middleware('hospital')->group(function () {
     Route::get('/departments', [DepartmentController::class, 'index']);
@@ -205,12 +246,88 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| Isolated Drive Routing: /drives/{vertical}/{slug}/...
+|--------------------------------------------------------------------------
+*/
+Route::prefix('drives/pharmacy/{tenant}')->where(['tenant' => '[a-z0-9\-]+'])->group(function () {
+    Route::middleware('pharmacy')->group(function () {
+        Route::get('/', [PharmacyStorefrontController::class, 'home'])->name('drives.pharmacy.home');
+        Route::get('/medicine/{medicine}', [PharmacyStorefrontController::class, 'medicine'])->name('drives.pharmacy.medicine');
+        Route::get('/about', [PharmacyStorefrontController::class, 'about'])->name('drives.pharmacy.about');
+        Route::get('/gallery', [PharmacyStorefrontController::class, 'gallery'])->name('drives.pharmacy.gallery');
+        Route::get('/contact', [PharmacyStorefrontController::class, 'contact'])->name('drives.pharmacy.contact');
+        Route::post('/contact', [PharmacyStorefrontController::class, 'storeContact'])->name('drives.pharmacy.contact.store');
+    });
+
+    Route::get('/admin/login', function (Request $request, string $tenant) {
+        $resolved = Tenant::where(fn ($q) => $q->where('slug', $tenant)->orWhere('drive_slug', $tenant))->firstOrFail();
+        session(['active_drive_vertical' => 'pharmacy', 'active_drive_tenant_id' => $resolved->id]);
+
+        return redirect()->to(url('/pharmacy-admin/login') . '?drive=' . urlencode($resolved->slug));
+    })->name('drives.pharmacy.admin.login');
+
+    Route::get('/admin', function (Request $request, string $tenant) {
+        $resolved = Tenant::where(fn ($q) => $q->where('slug', $tenant)->orWhere('drive_slug', $tenant))->firstOrFail();
+        $user = $request->user();
+
+        if (! $user) {
+            return redirect()->route('drives.pharmacy.admin.login', ['tenant' => $resolved->slug]);
+        }
+
+        abort_unless($user->isSuperAdmin() || (int) $user->tenant_id === (int) $resolved->id, 403, 'Cross-drive access denied.');
+
+        return redirect()->to(url('/pharmacy-admin'));
+    })->name('drives.pharmacy.admin');
+});
+
+Route::prefix('drives/hospital/{slug}')->where(['slug' => '[a-z0-9\-]+'])->group(function () {
+    Route::middleware('hospital')->group(function () {
+        Route::get('/', [HomeController::class, 'index'])->name('drives.hospital.home');
+        Route::get('/departments', [DepartmentController::class, 'index']);
+        Route::get('/departments/{deptSlug}', [DepartmentController::class, 'show']);
+        Route::get('/doctors', [DoctorController::class, 'index']);
+        Route::get('/doctors/{doctorSlug}', [DoctorController::class, 'show']);
+        Route::get('/gallery', [GalleryController::class, 'index']);
+        Route::get('/news', [PostController::class, 'index']);
+        Route::get('/news/{postSlug}', [PostController::class, 'show']);
+        Route::get('/contact', [ContactController::class, 'create']);
+        Route::post('/contact', [ContactController::class, 'store']);
+        Route::get('/page/{pageSlug}', [PageController::class, 'show']);
+        Route::get('/appointment', [AppointmentController::class, 'create']);
+        Route::get('/appointment/slots/{doctor}/{date}', [AppointmentController::class, 'slots']);
+        Route::post('/appointment', [AppointmentController::class, 'store']);
+        Route::get('/appointment/success/{reference}', [AppointmentController::class, 'success']);
+    });
+
+    Route::get('/admin/login', function (Request $request, string $slug) {
+        $resolved = Hospital::where(fn ($q) => $q->where('slug', $slug)->orWhere('drive_slug', $slug))->firstOrFail();
+        session(['active_drive_vertical' => 'hospital', 'active_drive_hospital_id' => $resolved->id]);
+
+        return redirect()->to(url('/admin/login') . '?drive=' . urlencode($resolved->slug));
+    })->name('drives.hospital.admin.login');
+
+    Route::get('/admin', function (Request $request, string $slug) {
+        $resolved = Hospital::where(fn ($q) => $q->where('slug', $slug)->orWhere('drive_slug', $slug))->firstOrFail();
+        $user = $request->user();
+
+        if (! $user) {
+            return redirect()->route('drives.hospital.admin.login', ['slug' => $resolved->slug]);
+        }
+
+        abort_unless($user->isSuperAdmin() || (int) $user->hospital_id === (int) $resolved->id, 403, 'Cross-drive access denied.');
+
+        return redirect()->to(url('/admin'));
+    })->name('drives.hospital.admin');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Path-Based Multi-Tenant Portals: /{slug} (Hospitals & Pharmacies)
 |--------------------------------------------------------------------------
 | Central routes above (/admin, /pharmacy, /pharmacy-admin, /demo, /login, /p)
 | are matched first and excluded by the negative lookahead below.
 */
-$reservedPattern = '(?!admin|pharmacy|pharmacy-admin|demo|platform|login|p|suite|about|terms-and-conditions|cancellation-policy|refund-policy|up|livewire|filament|storage|departments|doctors|gallery|news|contact|page|appointment)[a-z0-9\-]+';
+$reservedPattern = '(?!admin|pharmacy|pharmacy-admin|demo|platform|login|p|drives|suite|about|terms-and-conditions|cancellation-policy|refund-policy|up|livewire|filament|storage|departments|doctors|gallery|news|contact|page|appointment)[a-z0-9\-]+';
 
 Route::get('/{tenant}', function (Request $request, string $tenant) {
     $hospital = Hospital::where('slug', $tenant)->first();

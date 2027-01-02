@@ -876,6 +876,13 @@
                                 <span class="text-slate-500">Turnaround SLA:</span>
                                 <strong class="text-emerald-700">Within 48 Hours</strong>
                             </div>
+                            <template x-if="bookingDrive.drive_path">
+                                <div class="pt-2 border-t border-slate-200 space-y-1.5">
+                                    <div><span class="text-slate-500">Drive Path:</span> <code class="font-mono text-emerald-700" x-text="bookingDrive.drive_path"></code></div>
+                                    <div><span class="text-slate-500">Public Drive URL:</span> <a :href="bookingDrive.public_url" target="_blank" rel="noopener noreferrer" class="font-mono text-brand-700 underline break-all" x-text="bookingDrive.public_url"></a></div>
+                                    <div><span class="text-slate-500">Admin Login:</span> <a :href="bookingDrive.admin_login_url" class="font-mono text-indigo-700 underline break-all" x-text="bookingDrive.admin_login_url"></a></div>
+                                </div>
+                            </template>
                         </div>
 
                         <div class="space-y-2 pt-2">
@@ -907,6 +914,10 @@
                                 48h Launch
                             </span>
                         </div>
+
+                        <template x-if="bookingError">
+                            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold" x-text="bookingError"></div>
+                        </template>
 
                         {{-- Lead Capture Form --}}
                         <form @submit.prevent="submitBooking()" class="space-y-4">
@@ -959,15 +970,17 @@
 
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">
-                                    Desired Subdomain / Custom Domain
+                                    Drive Slug / Folder
                                 </label>
                                 <div class="flex items-center rounded-xl border border-slate-300 overflow-hidden focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500">
-                                    <input type="text" x-model="formData.subdomain" 
-                                           placeholder="yourhospital" 
-                                           class="w-full px-3.5 py-2.5 text-sm focus:outline-none">
-                                    <span class="px-3 bg-slate-100 text-slate-500 text-xs font-mono font-medium border-l border-slate-200">
-                                        .upchar.shop
+                                    <span class="px-2.5 bg-slate-100 text-slate-500 text-[11px] font-mono border-r border-slate-200">
+                                        /drives/hospital/
                                     </span>
+                                    <input type="text" x-model="formData.drive_slug"
+                                           @input="formData.drive_slug = formData.drive_slug.toLowerCase().replace(/[^a-z0-9-]/g, '')"
+                                           pattern="^[a-z0-9-]{3,40}$"
+                                           placeholder="yourhospital"
+                                           class="w-full px-3 py-2.5 text-sm font-mono focus:outline-none">
                                 </div>
                             </div>
 
@@ -1124,8 +1137,10 @@
                 isCartOpen: false,
                 isSubmitting: false,
                 isSuccess: false,
+                bookingError: '',
                 confirmationMessage: '',
                 bookingReference: '',
+                bookingDrive: { drive_path: '', public_url: '', admin_login_url: '' },
 
                 formData: {
                     hospital_name: '',
@@ -1133,7 +1148,7 @@
                     phone: '',
                     email: '',
                     city: 'Varanasi',
-                    subdomain: '',
+                    drive_slug: '',
                     notes: ''
                 },
 
@@ -1145,12 +1160,13 @@
                 openCartModal(item) {
                     if (item) {
                         this.cart = item;
-                        if (!this.formData.subdomain) {
-                            this.formData.subdomain = item.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+                        if (!this.formData.drive_slug) {
+                            this.formData.drive_slug = item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
                         }
                     } else if (!this.cart) {
                         this.cart = this.templates[0];
                     }
+                    this.bookingError = '';
                     this.isCartOpen = true;
                 },
 
@@ -1160,6 +1176,7 @@
 
                 resetForm() {
                     this.isSuccess = false;
+                    this.bookingError = '';
                     this.confirmationMessage = '';
                     this.formData = {
                         hospital_name: '',
@@ -1167,12 +1184,19 @@
                         phone: '',
                         email: '',
                         city: 'Varanasi',
-                        subdomain: '',
+                        drive_slug: '',
                         notes: ''
                     };
                 },
 
                 async submitBooking() {
+                    this.bookingError = '';
+                    const slug = (this.formData.drive_slug || '').trim().toLowerCase();
+                    if (slug && !/^[a-z0-9-]{3,40}$/.test(slug)) {
+                        this.bookingError = 'Drive slug must be 3-40 lowercase letters, numbers, or hyphens only.';
+                        return;
+                    }
+
                     this.isSubmitting = true;
                     try {
                         const payload = {
@@ -1182,11 +1206,11 @@
                             phone: this.formData.phone,
                             email: this.formData.email,
                             city: this.formData.city,
-                            subdomain: this.formData.subdomain,
+                            drive_slug: slug || null,
                             notes: this.formData.notes
                         };
 
-                        const response = await fetch('/platform/book-design', {
+                        const response = await fetch('{{ url('/platform/book-design') }}', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
@@ -1197,20 +1221,25 @@
                         });
 
                         const res = await response.json();
+                        if (!response.ok) {
+                            const firstFieldErr = res?.errors ? Object.values(res.errors).flat()[0] : null;
+                            throw new Error(firstFieldErr || res?.message || `Booking failed (${response.status}).`);
+                        }
+
                         if (res.success) {
                             this.confirmationMessage = res.message;
                             this.bookingReference = res.reference;
+                            this.bookingDrive = {
+                                drive_path: res.drive_path || '',
+                                public_url: res.public_url || '',
+                                admin_login_url: res.admin_login_url || '',
+                            };
                             this.isSuccess = true;
                         } else {
-                            this.confirmationMessage = "Success! Our onboarding team will reach out shortly to customize and launch your portal.";
-                            this.bookingReference = "UPCHAR-" + Math.floor(100000 + Math.random() * 900000);
-                            this.isSuccess = true;
+                            throw new Error(res.message || 'Unable to complete booking.');
                         }
                     } catch (err) {
-                        // Fallback graceful success
-                        this.confirmationMessage = "Success! Our onboarding team will reach out shortly to customize and launch your portal.";
-                        this.bookingReference = "UPCHAR-" + Math.floor(100000 + Math.random() * 900000);
-                        this.isSuccess = true;
+                        this.bookingError = err?.message || 'Network error while submitting booking.';
                     } finally {
                         this.isSubmitting = false;
                     }

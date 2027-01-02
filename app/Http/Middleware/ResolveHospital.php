@@ -13,7 +13,7 @@ class ResolveHospital
     {
         $pathSlug = $request->route('slug');
         if (is_string($pathSlug) && $pathSlug !== '') {
-            $hospital = Hospital::where('slug', $pathSlug)->first();
+            $hospital = Hospital::where(fn ($q) => $q->where('slug', $pathSlug)->orWhere('drive_slug', $pathSlug))->first();
         } else {
             $host = $request->getHost();
             $subdomain = $this->subdomain($host);
@@ -31,7 +31,10 @@ class ResolveHospital
             return response()->view('site.maintenance', ['hospital' => $hospital], 503);
         }
 
-        $hospitalBase = (is_string($pathSlug) && $pathSlug !== '') ? url('/' . $hospital->slug) : url('/');
+        $isDriveRoute = str_starts_with(ltrim($request->path(), '/'), 'drives/hospital/');
+        $hospitalBase = (is_string($pathSlug) && $pathSlug !== '')
+            ? url(($isDriveRoute ? '/drives/hospital/' : '/') . $hospital->slug)
+            : url('/');
         if (is_string($pathSlug) && $pathSlug !== '') {
             $request->route()?->forgetParameter('slug');
         }

@@ -415,4 +415,85 @@ class PharmacyPlatformTest extends TestCase
                 ->assertSee('+91 6393591977');
         }
     }
+
+    public function test_pharmacy_and_hospital_launch_provision_isolated_drives_with_rbac(): void
+    {
+        // Invalid drive slug rejected (422)
+        $this->postJson('/pharmacy/book-design', [
+            'pharmacy_name' => 'Bad Slug Store',
+            'owner_name'    => 'Rahul',
+            'phone'         => '6393591977',
+            'drive_slug'    => 'bad.slug!',
+        ])->assertStatus(422)->assertJsonValidationErrors(['drive_slug']);
+
+        // Valid pharmacy booking with user's test inputs
+        $res = $this->postJson('/pharmacy/book-design', [
+            'pharmacy_name' => 'testing pharmacy 2',
+            'owner_name'    => 'rahul',
+            'phone'         => '6393591977',
+            'city'          => 'varanasi',
+            'email'         => 'amitctu67@gmail.com',
+            'drive_slug'    => 'testing2',
+            'theme_key'     => 'retail-chemist-pro',
+        ]);
+
+        $res->assertOk()
+            ->assertJson([
+                'success'    => true,
+                'drive_slug' => 'testing2',
+                'drive_path' => 'storage/drives/pharmacy/testing2',
+            ]);
+
+        $driveRoot = storage_path('drives/pharmacy/testing2');
+        $this->assertFileExists("{$driveRoot}/config.json");
+        $this->assertFileExists("{$driveRoot}/uploads/.htaccess");
+        $this->assertDirectoryExists("{$driveRoot}/qr");
+        $this->assertDirectoryExists("{$driveRoot}/imports");
+        $this->assertDirectoryExists("{$driveRoot}/exports");
+
+        // Duplicate slug rejected (422)
+        $this->postJson('/pharmacy/book-design', [
+            'pharmacy_name' => 'Duplicate Store',
+            'owner_name'    => 'Rahul',
+            'phone'         => '6393591977',
+            'drive_slug'    => 'testing2',
+        ])->assertStatus(422)->assertJsonValidationErrors(['drive_slug']);
+
+        // Scoped drive storefront renders
+        $this->get('/drives/pharmacy/testing2')
+            ->assertOk()
+            ->assertSee('testing pharmacy 2');
+
+        // Cross-drive RBAC enforcement: ApolloCare owner (tenant 1) cannot access testing2 admin
+        $apolloOwner = User::where('email', 'owner@apollocare-rx.com')->firstOrFail();
+        $this->actingAs($apolloOwner)
+            ->get('/drives/pharmacy/testing2/admin')
+            ->assertForbidden();
+
+        // Hospital isolated drive booking
+        $hospRes = $this->postJson('/platform/book-design', [
+            'template_name' => 'Multispecialty Pro',
+            'hospital_name' => 'Kashi Care Hospital',
+            'contact_name'  => 'Dr. Sharma',
+            'phone'         => '6393591977',
+            'city'          => 'Varanasi',
+            'drive_slug'    => 'kashi-care',
+        ]);
+
+        $hospRes->assertOk()
+            ->assertJson([
+                'success'    => true,
+                'drive_slug' => 'kashi-care',
+                'drive_path' => 'storage/drives/hospital/kashi-care',
+            ]);
+
+        $this->assertFileExists(storage_path('drives/hospital/kashi-care/config.json'));
+        $this->get('/drives/hospital/kashi-care')
+            ->assertOk()
+            ->assertSee('Kashi Care Hospital');
+
+        // Clean up test drive folders
+        \Illuminate\Support\Facades\File::deleteDirectory(storage_path('drives/pharmacy/testing2'));
+        \Illuminate\Support\Facades\File::deleteDirectory(storage_path('drives/hospital/kashi-care'));
+    }
 }

@@ -38,7 +38,9 @@ class ResolvePharmacyTenant
             return $routeTenant->loadMissing('themeConfig');
         }
         if (is_string($routeTenant) && $routeTenant !== '') {
-            return Tenant::with('themeConfig')->where('slug', $routeTenant)->first();
+            return Tenant::with('themeConfig')
+                ->where(fn ($q) => $q->where('slug', $routeTenant)->orWhere('drive_slug', $routeTenant))
+                ->first();
         }
 
         if ($request->filled('pharmacy')) {
