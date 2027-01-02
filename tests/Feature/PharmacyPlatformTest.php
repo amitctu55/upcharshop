@@ -283,8 +283,16 @@ class PharmacyPlatformTest extends TestCase
             ->get('/pharmacy-admin/sales-report')
             ->assertOk()
             ->assertSee('Pharmacy Sales Report')
+            ->assertSee('Taxable Subtotal')
+            ->assertSee('Reset Filters')
             ->assertSee('Gross Profit')
             ->assertSee('RX-2026-1001');
+
+        $this->actingAs($owner)
+            ->get('/pharmacy-admin/sales-report?page=2')
+            ->assertOk()
+            ->assertSee('RX-2026-1011')
+            ->assertSee('RX-2026-1012');
 
         // Dispenser can view Sales Report but COGS/Gross Profit are hidden
         $this->flushSession();

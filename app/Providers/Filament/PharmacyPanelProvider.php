@@ -39,6 +39,9 @@ class PharmacyPanelProvider extends PanelProvider
             ->renderHook(
                 \Filament\View\PanelsRenderHook::HEAD_END,
                 fn (): string => '<style>.fi-main,.fi-main-ctn,.fi-page{min-width:0!important;}</style>'
+                    . (request()->getBaseUrl() !== ''
+                        ? '<script>(function(){var b=' . json_encode(rtrim(request()->getBaseUrl(), '/')) . ';new MutationObserver(function(m,o){var s=document.querySelector("script[data-update-uri=\\"/livewire/update\\"]");if(s){s.setAttribute("data-update-uri",b+"/livewire/update");o.disconnect();}}).observe(document.documentElement,{childList:true,subtree:true});})();</script>'
+                        : '')
             )
             ->renderHook(
                 \Filament\View\PanelsRenderHook::TOPBAR_START,

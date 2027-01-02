@@ -6,7 +6,6 @@ use App\Models\Category;
 use App\Models\Sale;
 use App\Models\Tenant;
 use App\Models\User;
-use Carbon\Carbon;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -45,7 +44,9 @@ class SalesReport extends Page
 
     public function mount(): void
     {
-        $this->applyPreset('30d');
+        $this->preset = '30d';
+        $this->dateTo = now()->toDateString();
+        $this->dateFrom = now()->subDays(29)->toDateString();
     }
 
     public function applyPreset(string $preset): void
@@ -60,6 +61,18 @@ class SalesReport extends Page
             default => $this->dateFrom ?: now()->subDays(29)->toDateString(),
         };
         $this->resetPage();
+    }
+
+    public function resetFilters(): void
+    {
+        $this->categoryId = '';
+        $this->schedule = '';
+        $this->paymentMethod = '';
+        $this->servedBy = '';
+        $this->search = '';
+        $this->sortBy = 'sale_date';
+        $this->sortDir = 'desc';
+        $this->applyPreset('30d');
     }
 
     public function updated($property): void
@@ -95,14 +108,14 @@ class SalesReport extends Page
         if ($u?->isSuperAdmin()) {
             return $u->tenant_id;
         }
-        return $u?->tenant_id ?? Tenant::where('is_demo', true)->value('id');
+        return $u?->tenant_id ?? (Schema::hasTable('tenants') ? Tenant::where('is_demo', true)->value('id') : null);
     }
 
     protected function baseQuery(): Builder
     {
         $tenantId = $this->resolveTenantId();
 
-        return Sale::with(['server', 'items.medicine.category', 'items.medicine.latestQrCode'])
+        return Sale::with(['server.roles', 'items.medicine.category', 'items.medicine.latestQrCode'])
             ->when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId))
             ->when($this->dateFrom, fn ($q) => $q->whereDate('sale_date', '>=', $this->dateFrom))
             ->when($this->dateTo, fn ($q) => $q->whereDate('sale_date', '<=', $this->dateTo))
@@ -127,8 +140,8 @@ class SalesReport extends Page
         abort_unless($u?->isSuperAdmin() || $u?->can('reports.sales.export'), 403);
 
         if (! Schema::hasTable('sales')) {
-            return response('Invoice No,Date,Customer,Payment,Subtotal,Discount,Tax,Refund,Net Sales,Status,Staff' . PHP_EOL, 200, [
-                'Content-Type' => 'text/csv',
+            return response("\xEF\xBB\xBFInvoice No,Date,Customer,Payment,Taxable Subtotal,Discount,GST/Tax,Refund,Net Sales,Status,Staff\n", 200, [
+                'Content-Type' => 'text/csv; charset=UTF-8',
             ]);
         }
 
@@ -137,7 +150,10 @@ class SalesReport extends Page
 
         return response()->streamDownload(function () use ($rows, $canViewCost) {
             $out = fopen('php://output', 'w');
-            $headers = ['Invoice No', 'Date', 'Customer', 'Payment', 'Subtotal', 'Discount', 'Tax (GST)', 'Refund', 'Net Sales', 'Status', 'Staff'];
+            // UTF-8 BOM so Excel renders ₹ cleanly
+            fwrite($out, "\xEF\xBB\xBF");
+
+            $headers = ['Invoice No', 'Date', 'Customer', 'Payment', 'Taxable Subtotal', 'Discount', 'GST / Tax', 'Refund', 'Net Sales', 'Status', 'Staff'];
             if ($canViewCost) {
                 $headers[] = 'COGS';
                 $headers[] = 'Gross Profit';
@@ -165,7 +181,7 @@ class SalesReport extends Page
                 fputcsv($out, $line);
             }
             fclose($out);
-        }, 'pharmacy-sales-report-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv']);
+        }, 'pharmacy-sales-report-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function getReportData(): array
@@ -185,21 +201,24 @@ class SalesReport extends Page
         if (! Schema::hasTable('sales')) {
             Log::warning('SalesReport: missing table sales, rendering empty state.');
             return [
-                'canViewCost'   => $canViewCost,
-                'canExport'     => $canExport,
-                'totalInvoices' => 0,
-                'grossSales'    => 0.0,
-                'discounts'     => 0.0,
-                'taxTotal'      => 0.0,
-                'refunds'       => 0.0,
-                'netSales'      => 0.0,
-                'cogs'          => 0.0,
-                'grossProfit'   => 0.0,
-                'marginPct'     => 0.0,
-                'sales'         => new LengthAwarePaginator([], 0, 10),
-                'categories'    => $categories,
-                'staffList'     => $staffList,
-                'selectedSale'  => null,
+                'canViewCost'     => $canViewCost,
+                'canExport'       => $canExport,
+                'totalInvoices'   => 0,
+                'taxableSubtotal' => 0.0,
+                'discounts'       => 0.0,
+                'taxTotal'        => 0.0,
+                'refunds'         => 0.0,
+                'netSales'        => 0.0,
+                'cogs'            => 0.0,
+                'grossProfit'     => 0.0,
+                'marginPct'       => 0.0,
+                'chartLabels'     => [],
+                'chartNet'        => [],
+                'chartCogs'       => [],
+                'sales'           => new LengthAwarePaginator([], 0, 10),
+                'categories'      => $categories,
+                'staffList'       => $staffList,
+                'selectedSale'    => null,
             ];
         }
 
@@ -207,7 +226,7 @@ class SalesReport extends Page
         $agg = (clone $query)->selectRaw('COUNT(*) as cnt, COALESCE(SUM(subtotal),0) as gross, COALESCE(SUM(discount_amount),0) as disc, COALESCE(SUM(tax_amount),0) as tax, COALESCE(SUM(refund_amount),0) as ref, COALESCE(SUM(net_amount),0) as net, COALESCE(SUM(cogs_amount),0) as cogs')->first();
 
         $totalInvoices = (int) ($agg?->cnt ?? 0);
-        $grossSales = (float) ($agg?->gross ?? 0);
+        $taxableSubtotal = (float) ($agg?->gross ?? 0);
         $discounts = (float) ($agg?->disc ?? 0);
         $taxTotal = (float) ($agg?->tax ?? 0);
         $refunds = (float) ($agg?->ref ?? 0);
@@ -216,12 +235,24 @@ class SalesReport extends Page
         $grossProfit = $netSales - $cogs;
         $marginPct = $netSales > 0 ? round(($grossProfit / $netSales) * 100, 1) : 0.0;
 
+        // Daily mini-chart series from filtered query
+        $dailyRows = (clone $query)
+            ->selectRaw('DATE(sale_date) as day, COALESCE(SUM(net_amount),0) as net, COALESCE(SUM(cogs_amount),0) as cogs')
+            ->groupBy('day')
+            ->orderBy('day')
+            ->get();
+
+        $chartLabels = $dailyRows->map(fn ($d) => \Carbon\Carbon::parse($d->day)->format('d M'))->values()->all();
+        $chartNet = $dailyRows->map(fn ($d) => round((float) $d->net, 2))->values()->all();
+        $chartCogs = $dailyRows->map(fn ($d) => round((float) $d->cogs, 2))->values()->all();
+
         $sales = $query->orderBy($this->sortBy, $this->sortDir)->paginate(10);
-        $selectedSale = $this->selectedSaleId ? Sale::with(['items.medicine.latestQrCode', 'server'])->find($this->selectedSaleId) : null;
+        $selectedSale = $this->selectedSaleId ? Sale::with(['items.medicine.latestQrCode', 'server.roles'])->find($this->selectedSaleId) : null;
 
         return compact(
-            'canViewCost', 'canExport', 'totalInvoices', 'grossSales', 'discounts', 'taxTotal',
+            'canViewCost', 'canExport', 'totalInvoices', 'taxableSubtotal', 'discounts', 'taxTotal',
             'refunds', 'netSales', 'cogs', 'grossProfit', 'marginPct',
+            'chartLabels', 'chartNet', 'chartCogs',
             'sales', 'categories', 'staffList', 'selectedSale'
         );
     }
