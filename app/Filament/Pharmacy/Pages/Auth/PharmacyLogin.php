@@ -11,11 +11,11 @@ class PharmacyLogin extends BaseLogin
 
     public function getHeading(): string | Htmlable
     {
-        return 'Upchar.shop Pharmacy Portal';
+        return 'Sign in to Pharmacy Portal';
     }
 
     public function getSubheading(): string | Htmlable | null
     {
-        return 'Sign in to manage inventory, purchases, QR labels, and sales reports.';
+        return 'Manage inventory, purchases, QR labels & sales reports.';
     }
 }
